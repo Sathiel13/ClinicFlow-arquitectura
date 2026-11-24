@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-13T17:28:22.000Z",
+  "updatedAt": "2026-11-24T18:23:27.000Z",
   "createdAt": "2026-04-21T21:03:56.836Z",
   "id": "UBvE1gzVINp72g4l",
   "name": "[CF] 15 - Reminder System",
@@ -263,7 +263,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// ── CF-15 · Resolver mensaje final del recordatorio ───────────────────────\n// Si GROQ respondió bien → usar. Si no → usar base determinístico.\n\nconst ctx      = $('Build & Send Reminder').item.json;\nconst groqResp = $input.first().json;\n\nlet aiText = null;\ntry {\n  aiText = String(groqResp?.choices?.[0]?.message?.content ?? '').trim();\n} catch (_) {}\n\n// Validar que el mensaje de GROQ tenga sentido:\n// debe contener el nombre del paciente y ser razonablemente largo\nconst namePresent = ctx._patient_name && aiText?.includes(ctx._patient_name.split(' ')[0]);\nconst isValid     = aiText && aiText.length >= 30 && namePresent;\n\nconst finalBody = isValid ? aiText : ctx._base_message;\n\nreturn [{\n  json: {\n    ...ctx,\n    _groq_messages: undefined,\n    _final_message: finalBody\n  }\n}];\n"
+        "jsCode": "\n// ── CF-15 · Resolver mensaje final del recordatorio ───────────────────────\n// Si GROQ respondió bien → usar. Si no → usar base determinístico.\n\nconst ctx      = $('Build & Send Reminder').item.json;\nconst groqResp = $input.first().json;\n\nlet aiText = null;\ntry {\n  aiText = String(groqResp?.choices?.[0]?.message?.content ?? '').trim();\n} catch (_) {}\n\n// Validar que el mensaje de GROQ tenga sentido:\n// debe contener el nombre del paciente y ser razonablemente largo\nconst namePresent = ctx._patient_name && aiText?.includes(ctx._patient_name.split(' ')[0]);\nconst hourStr     = (String(ctx._fmt_datetime ?? '').match(/\\d{1,2}:\\d{2}/) ?? [''])[0];\nconst isValid     = aiText && aiText.length >= 30 && aiText.length <= 700 && namePresent && (!hourStr || aiText.includes(hourStr));\n\n// F1: el de 24 h termina siempre con las opciones (fuera de la IA para que no se pierdan)\nconst askConfirm  = ctx._reminder_type === '24h'\n  ? '\\n\\n¿Nos confirmas tu asistencia?\\n1. ✅ Sí, ahí estaré\\n2. ❌ Cancelar\\n3. 🔄 Reagendar'\n  : '';\nconst waFormat = (s) => String(s ?? '').replace(/\\*\\*([^*\\n]+?)\\*\\*/g, '*$1*').replace(/^#{1,6}\\s*(.+)$/gm, '*$1*')\n  .replace(/[ \\t]+\\n/g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();\nconst finalBody = waFormat(isValid ? aiText : ctx._base_message) + askConfirm;\n\nreturn [{\n  json: {\n    ...ctx,\n    _groq_messages: undefined,\n    _final_message: finalBody\n  }\n}];\n"
       },
       "id": "ddd9d5b3-f43d-40b0-a7da-ace94b85efce",
       "name": "Resolve Mensaje Final",
@@ -641,7 +641,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// Todo el contexto ya está en $input gracias a la cadena de Enrich\nconst ctx = $('Enrich con Settings').item.json;\nconst raw = $input.first().json;  // GET User response\nconst user = Array.isArray(raw) ? raw[0] : (raw?.id ? raw : {});\n\nconst waNumber    = user?.wa_jid || user?.wa_number || null;  // LID si existe\nconst evoInstance = ctx._tenant_evo   ?? null;\n\n// Si no hay número o instancia, marcar para saltarse el envío\nif (!waNumber || !evoInstance || !ctx._bot_enabled || !ctx._tenant_active) {\n  return [{\n    json: {\n      ...ctx,\n      _wa_number:    waNumber,\n      _evo_instance: evoInstance,\n      _skip_send:    true,\n      _skip_reason:  !ctx._tenant_active ? 'tenant_paused'\n                   : !ctx._bot_enabled ? 'bot_disabled'\n                   : !waNumber ? 'no_wa_number'\n                   : 'no_evo_instance'\n    }\n  }];\n}\n\nconst tz  = ctx._tenant_timezone ?? 'America/Mexico_City';\nconst dt  = new Date(ctx._start_at);\nconst fmt = dt.toLocaleString('es-MX', {\n  timeZone: tz, weekday: 'long', day: 'numeric',\n  month: 'long', hour: '2-digit', minute: '2-digit', hour12: true\n});\n\nconst clinicName  = ctx._tenant_name;\nconst patientName = ctx._patient_name;\nconst serviceName = ctx._service_name;\nconst clinicPhone = ctx._phone_contact;\n\nconst baseMsg = ctx._reminder_type === '24h'\n  ? `Hola ${patientName} 👋 Te recordamos que *mañana* tienes cita de *${serviceName}* en *${clinicName}*.\\n\\n📅 ${fmt}\\n\\nSi necesitas cancelar o reagendar escribe *cancelar* o *reagendar*.`\n  : `Hola ${patientName} ⏰ Tu cita de *${serviceName}* en *${clinicName}* es *en 2 horas*.\\n\\n📅 ${fmt}\\n\\n¡Te esperamos! 😊`;\n\nconst systemPrompt =\n  `Eres el asistente de ${clinicName} redactando un recordatorio de cita por WhatsApp. ` +\n  `Humaniza el siguiente mensaje haciéndolo más cálido y natural. REGLAS ESTRICTAS:\\n` +\n  `- Conserva EXACTAMENTE: fecha, hora, nombre del paciente y nombre del servicio\\n` +\n  `- NO agregues información que no esté en el mensaje original\\n` +\n  `- Máximo 4 líneas + emojis apropiados. Tono: amigable, como una recepcionista real\\n` +\n  (clinicPhone ? `- Puedes mencionar el teléfono ${clinicPhone} como contacto de urgencias\\n` : '') +\n  `- Responde SOLO con el mensaje final, sin explicaciones ni comillas`;\n\nreturn [{\n  json: {\n    ...ctx,\n    _wa_number:      waNumber,\n    _evo_instance:   evoInstance,\n    _skip_send:      false,\n    _base_message:   baseMsg,\n    _fmt_datetime:   fmt,\n    _groq_messages:  [\n      { role: 'system', content: systemPrompt },\n      { role: 'user',   content: baseMsg }\n    ]\n  }\n}];\n"
+        "jsCode": "\n// Todo el contexto ya está en $input gracias a la cadena de Enrich\nconst ctx = $('Enrich con Settings').item.json;\nconst raw = $input.first().json;  // GET User response\nconst user = Array.isArray(raw) ? raw[0] : (raw?.id ? raw : {});\n\nconst waNumber    = user?.wa_jid || user?.wa_number || null;  // LID si existe\nconst evoInstance = ctx._tenant_evo   ?? null;\n\n// Si no hay número o instancia, marcar para saltarse el envío\nif (!waNumber || !evoInstance || !ctx._bot_enabled || !ctx._tenant_active) {\n  return [{\n    json: {\n      ...ctx,\n      _wa_number:    waNumber,\n      _evo_instance: evoInstance,\n      _skip_send:    true,\n      _skip_reason:  !ctx._tenant_active ? 'tenant_paused'\n                   : !ctx._bot_enabled ? 'bot_disabled'\n                   : !waNumber ? 'no_wa_number'\n                   : 'no_evo_instance'\n    }\n  }];\n}\n\nconst tz  = ctx._tenant_timezone ?? 'America/Mexico_City';\nconst dt  = new Date(ctx._start_at);\nconst fmt = dt.toLocaleString('es-MX', {\n  timeZone: tz, weekday: 'long', day: 'numeric',\n  month: 'long', hour: '2-digit', minute: '2-digit', hour12: true\n});\n\nconst clinicName  = ctx._tenant_name;\nconst patientName = ctx._patient_name;\nconst serviceName = ctx._service_name;\nconst clinicPhone = ctx._phone_contact;\n\nconst baseMsg = ctx._reminder_type === '24h'\n  ? `Hola ${patientName} 👋 Te recordamos que *mañana* tienes cita de *${serviceName}* en *${clinicName}*.\\n\\n📅 ${fmt}`\n  : `Hola ${patientName} ⏰ Tu cita de *${serviceName}* en *${clinicName}* es *en 2 horas*.\\n\\n📅 ${fmt}\\n\\n¡Te esperamos! 😊`;\n\nconst systemPrompt =\n  `Eres el asistente de ${clinicName} redactando un recordatorio de cita por WhatsApp. ` +\n  `Humaniza el siguiente mensaje haciéndolo más cálido y natural. REGLAS ESTRICTAS:\\n` +\n  `- Conserva EXACTAMENTE: fecha, hora, nombre del paciente y nombre del servicio\\n` +\n  `- NO agregues información que no esté en el mensaje original\\n` +\n  `- Máximo 4 líneas + emojis apropiados. Tono: amigable, como una recepcionista real\\n` +\n  (clinicPhone ? `- Puedes mencionar el teléfono ${clinicPhone} como contacto de urgencias\\n` : '') +\n  `- Responde SOLO con el mensaje final, sin explicaciones ni comillas`;\n\nreturn [{\n  json: {\n    ...ctx,\n    _wa_number:      waNumber,\n    _evo_instance:   evoInstance,\n    _skip_send:      false,\n    _base_message:   baseMsg,\n    _fmt_datetime:   fmt,\n    _groq_messages:  [\n      { role: 'system', content: systemPrompt },\n      { role: 'user',   content: baseMsg }\n    ]\n  }\n}];\n"
       },
       "id": "fa46ff10-b916-49be-8880-c419423c2206",
       "name": "Build & Send Reminder",
@@ -745,6 +745,56 @@
         -16,
         736
       ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://sfybvsgworojwobdrnss.supabase.co/rest/v1/session_state?tenant_id=eq.{{ $('Build & Send Reminder').item.json._tenant_id }}&user_id=eq.{{ ($('Build & Send Reminder').item.json._reminder_type === '24h' && !$('Build & Send Reminder').item.json._skip_send) ? $('Build & Send Reminder').item.json._user_id : '00000000-0000-0000-0000-000000000000' }}&current_step=in.(idle,human_handoff)",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ current_step: 'reminder_reply', last_interaction_at: new Date().toISOString(), updated_at: new Date().toISOString(), pending_context: { hold_until: $('Build & Send Reminder').item.json._start_at, reminder_appt: { id: $('Build & Send Reminder').item.json._appt_id, start_at: $('Build & Send Reminder').item.json._start_at, patient_name: $('Build & Send Reminder').item.json._patient_name } } }) }}",
+        "options": {},
+        "sendQuery": false
+      },
+      "id": "84508f7b-2a18-4ed4-a22f-3de4be3cc2e7",
+      "name": "Supabase — Esperar confirmación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3340,
+        600
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "9hRusUHDOrecGhUs",
+          "name": "Header Auth account"
+        }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -896,7 +946,7 @@
       "main": [
         [
           {
-            "node": "SplitInBatches",
+            "node": "Supabase — Esperar confirmación",
             "type": "main",
             "index": 0
           }
@@ -1026,6 +1076,17 @@
           }
         ]
       ]
+    },
+    "Supabase — Esperar confirmación": {
+      "main": [
+        [
+          {
+            "node": "SplitInBatches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -1041,9 +1102,9 @@
     }
   },
   "meta": null,
-  "versionId": "80531766-6d69-4a7a-ac63-1d774b93eb1f",
-  "activeVersionId": "80531766-6d69-4a7a-ac63-1d774b93eb1f",
-  "versionCounter": 38,
+  "versionId": "d6eef625-6d2a-47e5-bdfa-c12ece461a62",
+  "activeVersionId": "d6eef625-6d2a-47e5-bdfa-c12ece461a62",
+  "versionCounter": 42,
   "triggerCount": 1,
   "tags": [
     {

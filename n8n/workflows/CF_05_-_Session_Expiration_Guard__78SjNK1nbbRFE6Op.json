@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-02T16:37:39.000Z",
+  "updatedAt": "2026-11-24T18:23:01.000Z",
   "createdAt": "2026-04-20T14:35:51.963Z",
   "id": "78SjNK1nbbRFE6Op",
   "name": "[CF] 05 - Session Expiration Guard",
@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const envelope = $input.first().json;\nconst session  = envelope.session;\nif (!session?.session_id) return [{ json: { ...envelope, _expired: false } }];\nconst last    = new Date(session.last_interaction_at ?? Date.now());\nconst mins    = (Date.now() - last) / 60000;\nconst expired = mins > 30 && session.current_step !== 'idle';\nreturn [{ json: { ...envelope, _expired: expired, _minutes_inactive: Math.round(mins) } }];"
+        "jsCode": "const envelope = $input.first().json;\nconst session  = envelope.session;\nif (!session?.session_id) return [{ json: { ...envelope, _expired: false } }];\nconst last    = new Date(session.last_interaction_at ?? Date.now());\nconst mins    = (Date.now() - last) / 60000;\n// F1/F5: \"recordatorio pendiente de respuesta\" y \"chat con recepción\" duran hasta hold_until\nconst holdUntil = session.pending_context?.hold_until ? new Date(session.pending_context.hold_until) : null;\nconst onHold  = !!holdUntil && holdUntil > new Date();\nconst expired = mins > 30 && session.current_step !== 'idle' && !onHold;\nreturn [{ json: { ...envelope, _expired: expired, _minutes_inactive: Math.round(mins) } }];"
       },
       "id": "9f01661f-bb04-4ff2-b7bf-730e8197fa1c",
       "name": "Evaluar expiración",
@@ -304,9 +304,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "ff5b822b-dc57-4fba-bb5c-4c4ffcb9ef2f",
-  "activeVersionId": "ff5b822b-dc57-4fba-bb5c-4c4ffcb9ef2f",
-  "versionCounter": 41,
+  "versionId": "d0acc2da-cc53-4fdd-8eb8-679bc3ff1f86",
+  "activeVersionId": "d0acc2da-cc53-4fdd-8eb8-679bc3ff1f86",
+  "versionCounter": 45,
   "triggerCount": 0,
   "tags": [
     {

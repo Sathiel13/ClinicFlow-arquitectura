@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-12T20:18:28.000Z",
+  "updatedAt": "2026-11-24T18:27:32.000Z",
   "createdAt": "2026-04-20T15:12:16.136Z",
   "id": "M5CToAdeEBxfYnvz",
   "name": "[CF] 10 - FAQ Helper (GROQ + tenant context)",
@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// CF-10 - Build FAQ Context with engagement fallback\nconst envelope   = $input.first().json;\nconst settings   = envelope.tenant?.settings ?? {};\nconst clinicName = envelope.tenant?.name ?? 'la clinica';\nconst rawText    = String(envelope.message?.text ?? '').trim();\n\nconst menuAliases = {\n  '1': 'Quiero agendar una cita',\n  '2': 'Quiero ver los servicios disponibles',\n  '3': 'Dame informacion de la clinica, horarios, ubicacion, servicios y como agendar.',\n};\nconst isMenuNumber = /^\\d+$/.test(rawText) && rawText.length <= 2;\nconst msgText = isMenuNumber\n  ? (menuAliases[rawText] ?? 'Dame informacion de la clinica.')\n  : (rawText || 'Dame informacion de la clinica.');\n\nconst normalizeList = (value) => Array.isArray(value) ? value : [];\n\nlet faqBlock = '';\nconst faqItems = normalizeList(settings.faq_json);\nif (faqItems.length > 0) {\n  const lines = faqItems.map(item => {\n    const q = item.q ?? item.question ?? '';\n    const a = item.a ?? item.answer ?? '';\n    return q && a ? `P: ${q}\\nR: ${a}` : null;\n  }).filter(Boolean);\n  if (lines.length > 0) faqBlock = `\\n\\nPreguntas frecuentes:\\n${lines.join('\\n\\n')}`;\n}\n\nlet hoursBlock = '';\nconst wh = settings.working_hours_json ?? {};\nif (wh && typeof wh === 'object' && Object.keys(wh).length > 0) {\n  const dayMap = { mon:'Lun', tue:'Mar', wed:'Mie', thu:'Jue', fri:'Vie', sat:'Sab', sun:'Dom' };\n  const lines = Object.entries(wh).map(([d, h]) => `${dayMap[d] ?? d}: ${h}`);\n  hoursBlock = `\\n\\nHorarios de atencion: ${lines.join(' | ')}`;\n}\n\nconst contactLines = [];\nif (settings.phone_contact) contactLines.push(`Telefono/WhatsApp: ${settings.phone_contact}`);\nif (settings.google_maps_url) contactLines.push(`Ubicacion / mapa: ${settings.google_maps_url}`);\n\nconst hasConfiguredInfo =\n  !!faqBlock ||\n  !!settings.about_text ||\n  !!hoursBlock ||\n  contactLines.length > 0 ||\n  !!settings.cancellation_policy;\n\nconst defaultInfo =\n  `Informacion base si faltan datos configurados:\\n` +\n  `- La clinica usa este WhatsApp para orientar pacientes y ayudarles a agendar.\\n` +\n  `- Puede mostrar servicios disponibles, precios configurados, medicos/especialistas y horarios libres.\\n` +\n  `- Puede ayudar a cancelar o reagendar citas escribiendo \"cancelar\" o \"reagendar\".\\n` +\n  `- Si el paciente necesita hablar con recepcion, puede llamar por WhatsApp al numero de la clinica o pedir contacto aqui.\\n` +\n  `- Para dudas medicas, diagnosticos o medicamentos, debe agendar consulta con un doctor.`;\n\nlet system = settings.assistant_prompt\n  ? settings.assistant_prompt\n  : `Eres el asistente virtual de ${clinicName}. Responde de forma amable, clara y util en espanol.`;\n\nif (settings.about_text) system += `\\n\\nSobre la clinica: ${settings.about_text}`;\nif (faqBlock) system += faqBlock;\nif (settings.cancellation_policy) system += `\\n\\nPolitica de cancelacion: ${settings.cancellation_policy}`;\nif (hoursBlock) system += hoursBlock;\nif (contactLines.length > 0) system += `\\n\\nContacto:\\n${contactLines.join('\\n')}`;\nsystem += `\\n\\n${defaultInfo}`;\n\nsystem +=\n  `\\n\\nReglas importantes:\\n` +\n  `- Si preguntan por informacion general, responde con una estructura clara: presentacion, que puede hacer el asistente, como agendar y siguiente paso.\\n` +\n  `- No digas simplemente \"no tengo informacion disponible\"; si falta un dato exacto, dilo brevemente y ofrece agendar o mostrar servicios.\\n` +\n  `- No inventes horarios, direccion ni telefonos si no estan configurados.\\n` +\n  `- Maximo 6 bloques cortos, apto para WhatsApp.\\n` +\n  `- Para sintomas, medicamentos o diagnosticos, indica que debe revisarlo el doctor en consulta.\\n` +\n  `- Cierra con una pregunta util para enganchar al paciente.`;\n\nreturn [{\n  json: {\n    ...envelope,\n    _faq_has_configured_info: hasConfiguredInfo,\n    _groq_messages: [\n      { role: 'system', content: system },\n      { role: 'user', content: msgText }\n    ]\n  }\n}];"
+        "jsCode": "// CF-10 · Contexto para preguntas frecuentes (semana 11)\n// Usa: datos de la clínica, servicios reales con precio y médicos, y las últimas líneas de la conversación.\nconst envelope   = $('Execute Workflow Trigger').first().json;\nconst settings   = envelope.tenant?.settings ?? {};\nconst clinicName = envelope.tenant?.name ?? 'la clínica';\nconst rawText    = String(envelope.message?.text ?? '').trim();\n\nconst menuAliases = { '3': 'Dame información general de la clínica: qué servicios tienen, horarios y cómo agendar.' };\nconst msgText = /^\\d{1,2}$/.test(rawText) ? (menuAliases[rawText] ?? 'Dame información de la clínica.') : (rawText || 'Dame información de la clínica.');\n\nconst rows = (name) => {\n  try { return $(name).all().map(i => i.json).flatMap(j => Array.isArray(j) ? j : (j && typeof j === 'object' && Object.keys(j).length ? [j] : [])); }\n  catch (_) { return []; }\n};\n\n// Servicios reales\nconst services = rows('Supabase — Servicios').filter(s => s?.name);\nconst svcLines = services.map(s => {\n  const docs = (s.provider_services ?? []).map(ps => ps?.providers?.name).filter(Boolean);\n  const price = s.price != null ? ` — $${Number(s.price).toLocaleString('es-MX')} MXN` : '';\n  const dur = s.duration_minutes ? ` (${s.duration_minutes} min)` : '';\n  return `- ${s.name}${dur}${price}${docs.length ? ` · con ${docs.join(', ')}` : ''}${s.description ? `: ${s.description}` : ''}`;\n});\n\n// FAQ configuradas\nconst faqItems = Array.isArray(settings.faq_json) ? settings.faq_json : [];\nconst faqLines = faqItems.map(i => (i.q ?? i.question) && (i.a ?? i.answer) ? `P: ${i.q ?? i.question}\\nR: ${i.a ?? i.answer}` : null).filter(Boolean);\n\n// Horario\nconst dayMap = { mon: 'Lunes', tue: 'Martes', wed: 'Miércoles', thu: 'Jueves', fri: 'Viernes', sat: 'Sábado', sun: 'Domingo' };\nconst wh = settings.working_hours_json ?? {};\nconst hours = Object.entries(wh).map(([d, h]) => `${dayMap[d] ?? d}: ${h}`).join(' | ');\n\n// Historial (sin el mensaje actual, en orden cronológico)\nconst hist = rows('Supabase — Historial')\n  .filter(m => m?.payload)\n  .slice(0, 9).reverse()\n  .map(m => {\n    const t = String(m.payload.text ?? m.payload.body ?? '').replace(/\\s+/g, ' ').slice(0, 300);\n    return t ? { role: m.direction === 'outbound' ? 'assistant' : 'user', content: t } : null;\n  })\n  .filter(Boolean);\nif (hist.length && hist[hist.length - 1].role === 'user' && hist[hist.length - 1].content === rawText.replace(/\\s+/g, ' ')) hist.pop();\n\nconst facts = [\n  settings.about_text ? `Sobre la clínica: ${settings.about_text}` : null,\n  settings.business_address ? `Dirección: ${settings.business_address}` : null,\n  settings.google_maps_url ? `Mapa: ${settings.google_maps_url}` : null,\n  settings.phone_contact ? `Teléfono de recepción: ${settings.phone_contact}` : null,\n  hours ? `Horario de atención: ${hours}` : null,\n  settings.cancellation_policy ? `Política de cancelación: ${settings.cancellation_policy}` : null,\n  svcLines.length ? `Servicios (precio y médicos):\\n${svcLines.join('\\n')}` : null,\n  faqLines.length ? `Preguntas frecuentes:\\n${faqLines.join('\\n\\n')}` : null,\n].filter(Boolean).join('\\n\\n');\n\nconst system =\n  (settings.assistant_prompt || `Eres el asistente virtual de ${clinicName}. Respondes en español, con calidez y en mensajes cortos para WhatsApp.`) +\n  `\\n\\n=== DATOS DE ${clinicName.toUpperCase()} (única fuente de verdad) ===\\n${facts || '(sin datos configurados)'}\\n=== FIN DE DATOS ===\\n\\n` +\n  `Cómo responder:\\n` +\n  `- Usa SOLO los datos de arriba. Si la respuesta no está ahí, dilo en una frase y ofrece hablar con recepción` +\n  (settings.phone_contact ? ` (${settings.phone_contact})` : '') + ` o agendar. Nunca inventes precios, horarios, direcciones, médicos ni teléfonos.\\n` +\n  `- Toma en cuenta la conversación previa para entender preguntas de seguimiento (\"¿y cuánto cuesta?\").\\n` +\n  `- Síntomas, medicamentos o diagnósticos: no des indicaciones médicas; sugiere agendar consulta. Si describe algo grave (dolor en el pecho, falta de aire, sangrado fuerte), dile que llame al 911.\\n` +\n  `- Si quiere agendar, dile que responda *1*. Menciona *4* solo si pregunta por SUS citas ya agendadas; nunca para \"más información\".\\n` +\n  `- Máximo 5 líneas cortas, sin encabezados ni tablas. Usa *negritas* de WhatsApp solo para datos clave. 1 emoji como máximo.\\n` +\n  `- No repitas el menú; el sistema lo agrega después.`;\n\nreturn [{ json: {\n  ...envelope,\n  _faq_has_configured_info: !!facts,\n  _groq_messages: [{ role: 'system', content: system }, ...hist, { role: 'user', content: msgText }],\n} }];\n"
       },
       "id": "837f9520-42e4-4717-b6f0-fb84512d05b1",
       "name": "Build FAQ Context",
@@ -49,7 +49,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({\n  model: 'openai/gpt-oss-120b', reasoning_effort: 'low',\n  messages: $json._groq_messages,\n  max_tokens: 800,\n  temperature: 0.5\n}) }}",
+        "body": "={{ JSON.stringify({\n  model: 'openai/gpt-oss-120b', reasoning_effort: 'low',\n  messages: $json._groq_messages,\n  max_tokens: 800,\n  temperature: 0.3\n}) }}",
         "options": {}
       },
       "id": "6eb41dad-33cc-4c3e-b74a-8fd975bb2795",
@@ -70,7 +70,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// CF-10 - Build FAQ Outbound\nconst envelope = $('Build FAQ Context').item.json;\nconst groqResp = $input.first().json;\n\nlet answer = '';\ntry {\n  answer = String(groqResp?.choices?.[0]?.message?.content ?? '').trim();\n} catch (_) {\n  answer = '';\n}\n\nconst clinic = envelope.tenant?.name ?? 'la clinica';\nconst phone = envelope.tenant?.settings?.phone_contact ?? null;\nconst weakAnswer =\n  !answer ||\n  /no tengo (esa )?informaci[oó]n disponible/i.test(answer) ||\n  /no hay informaci[oó]n/i.test(answer);\n\nif (weakAnswer) {\n  const phoneLine = phone\n    ? `\\n📞 Tambien puedes llamar por WhatsApp a la clinica: ${phone}`\n    : `\\n📞 Tambien puedes llamar por WhatsApp a este mismo numero si prefieres hablar directo.`;\n\n  answer =\n    `🏥 *${clinic}*\\n\\n` +\n    `Puedo ayudarte a encontrar el servicio adecuado, revisar medicos disponibles y agendar una cita desde este chat.\\n\\n` +\n    `Tambien puedo apoyarte con cambios de cita: escribe *cancelar* o *reagendar* cuando lo necesites.` +\n    phoneLine +\n    `\\n\\nPara ver servicios y precios, responde *2*. Para agendar, responde *1*.`;\n}\n\nconst fullBody =\n  answer +\n  '\\n\\n─────────────────\\n¿En qué más puedo ayudarte?\\n\\n1. 📅 Agendar cita\\n2. 🏥 Ver servicios\\n3. ❓ Más preguntas\\n\\n_Responde con el número o escribe tu opción._';\n\nreturn [{\n  json: {\n    ...envelope,\n    _groq_messages: undefined,\n    _outbound: {\n      type: 'text',\n      body: fullBody\n    }\n  }\n}];"
+        "jsCode": "// CF-10 - Build FAQ Outbound\nconst envelope = $('Build FAQ Context').item.json;\nconst groqResp = $input.first().json;\n\nlet answer = '';\ntry {\n  answer = String(groqResp?.choices?.[0]?.message?.content ?? '').trim();\n} catch (_) {\n  answer = '';\n}\n\nconst clinic = envelope.tenant?.name ?? 'la clinica';\nconst phone = envelope.tenant?.settings?.phone_contact ?? null;\nconst weakAnswer =\n  !answer ||\n  /no tengo (esa )?informaci[oó]n disponible/i.test(answer) ||\n  /no hay informaci[oó]n/i.test(answer);\n\nif (weakAnswer) {\n  const phoneLine = phone\n    ? `\\n📞 Tambien puedes llamar por WhatsApp a la clinica: ${phone}`\n    : `\\n📞 Tambien puedes llamar por WhatsApp a este mismo numero si prefieres hablar directo.`;\n\n  answer =\n    `🏥 *${clinic}*\\n\\n` +\n    `Puedo ayudarte a encontrar el servicio adecuado, revisar medicos disponibles y agendar una cita desde este chat.\\n\\n` +\n    `Tambien puedo apoyarte con cambios de cita: escribe *cancelar* o *reagendar* cuando lo necesites.` +\n    phoneLine +\n    '';\n}\n\nconst fullBody =\n  answer +\n  '\\n\\n¿Algo más?\\n\\n1. 📅 Agendar cita\\n2. 🩺 Servicios y precios\\n3. ❓ Preguntas frecuentes\\n4. 🗓️ Mis citas\\n\\n_Responde con el número o escribe tu opción._';\n\nreturn [{\n  json: {\n    ...envelope,\n    _groq_messages: undefined,\n    _outbound: {\n      type: 'text',\n      body: fullBody\n    }\n  }\n}];"
       },
       "id": "8762fef6-deb4-450b-a858-a00a70f638e6",
       "name": "Build FAQ Outbound",
@@ -102,6 +102,92 @@
         960,
         0
       ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sfybvsgworojwobdrnss.supabase.co/rest/v1/message_log?tenant_id=eq.{{ $json.tenant.tenant_id }}&user_wa=eq.{{ $json.user.wa_number }}&select=direction,payload,created_at&order=created_at.desc&limit=9",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": false,
+        "options": {},
+        "sendQuery": false
+      },
+      "id": "d2ea61d2-d008-494e-83bc-439cd24729fa",
+      "name": "Supabase — Historial",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -200,
+        -200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "9hRusUHDOrecGhUs",
+          "name": "Header Auth account"
+        }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sfybvsgworojwobdrnss.supabase.co/rest/v1/services?tenant_id=eq.{{ $('Execute Workflow Trigger').first().json.tenant.tenant_id }}&is_active=eq.true&select=name,description,duration_minutes,price,provider_services(providers(name,specialty))&order=name",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": false,
+        "options": {},
+        "sendQuery": false
+      },
+      "id": "df82c7ea-1b15-490c-be41-19f5ea708ceb",
+      "name": "Supabase — Servicios",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        -200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "9hRusUHDOrecGhUs",
+          "name": "Header Auth account"
+        }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -109,7 +195,7 @@
       "main": [
         [
           {
-            "node": "Build FAQ Context",
+            "node": "Supabase — Historial",
             "type": "main",
             "index": 0
           }
@@ -148,6 +234,28 @@
           }
         ]
       ]
+    },
+    "Supabase — Historial": {
+      "main": [
+        [
+          {
+            "node": "Supabase — Servicios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — Servicios": {
+      "main": [
+        [
+          {
+            "node": "Build FAQ Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -159,9 +267,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "3c435171-c6ff-465d-bd36-aa7ef4117582",
-  "activeVersionId": "3c435171-c6ff-465d-bd36-aa7ef4117582",
-  "versionCounter": 31,
+  "versionId": "a227731e-0b68-4227-b95c-e26fa4d3280b",
+  "activeVersionId": "a227731e-0b68-4227-b95c-e26fa4d3280b",
+  "versionCounter": 37,
   "triggerCount": 0,
   "tags": [
     {

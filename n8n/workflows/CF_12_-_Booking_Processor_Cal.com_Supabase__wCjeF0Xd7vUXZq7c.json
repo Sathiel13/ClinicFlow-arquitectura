@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-12T20:18:53.000Z",
+  "updatedAt": "2026-11-24T18:23:48.000Z",
   "createdAt": "2026-04-20T15:08:29.559Z",
   "id": "wCjeF0Xd7vUXZq7c",
   "name": "[CF] 12 - Booking Processor (Cal.com + Supabase)",
@@ -354,7 +354,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const e = $('Build Confirmación').item.json;\nconst groq = $input.first().json;\n\nlet aiText =\n  groq?.choices?.[0]?.message?.content ??\n  groq?.output?.[0]?.content?.[0]?.text ??\n  null;\n\nif (typeof aiText === 'string') {\n  aiText = aiText\n    .replace(/^[\"'\\s]+|[\"'\\s]+$/g, '')\n    .trim();\n}\n\nconst fallback = e._fallback_outbound ?? e._outbound ?? { type: 'text', body: '✅ Listo.' };\n\nconst finalBody =\n  aiText && aiText.length >= 15\n    ? aiText\n    : fallback.body;\n\nreturn [{\n  json: {\n    ...e,\n    _outbound: {\n      type: 'text',\n      body: finalBody\n    },\n    _fallback_outbound: undefined,\n    _humanizer: undefined\n  }\n}];"
+        "jsCode": "const e = $('Build Confirmación').item.json;\nconst groq = $input.first().json;\n\nlet aiText =\n  groq?.choices?.[0]?.message?.content ??\n  groq?.output?.[0]?.content?.[0]?.text ??\n  null;\n\nif (typeof aiText === 'string') {\n  aiText = aiText\n    .replace(/^[\"'\\s]+|[\"'\\s]+$/g, '')\n    .trim();\n}\n\nconst fallback = e._fallback_outbound ?? e._outbound ?? { type: 'text', body: '✅ Listo.' };\n\n// La IA solo da el tono: si cambia o pierde la hora, el día o el nombre, se usa el mensaje fijo\nconst fmtDt   = e._humanizer?.formatted_datetime ?? '';\nconst hourStr = (fmtDt.match(/\\d{1,2}:\\d{2}/) ?? [''])[0];\nconst dayNum  = (fmtDt.match(/\\b\\d{1,2}\\b(?= de )/) ?? [''])[0];\nconst first   = String(e._humanizer?.patient_name ?? '').split(' ')[0];\nconst keeps   = (s) => (!hourStr || s.includes(hourStr)) && (!dayNum || s.includes(dayNum)) && (!first || s.includes(first));\nconst finalBody =\n  aiText && aiText.length >= 15 && aiText.length <= 900 && keeps(aiText)\n    ? aiText\n    : fallback.body;\n\nreturn [{\n  json: {\n    ...e,\n    _outbound: {\n      type: 'text',\n      body: finalBody\n    },\n    _fallback_outbound: undefined,\n    _humanizer: undefined\n  }\n}];"
       },
       "id": "0997e7be-392a-4547-b162-7bf8dbb23538",
       "name": "Resolve Confirmación Final",
@@ -569,9 +569,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "34acc0db-6550-4748-a403-46ae758a858b",
-  "activeVersionId": "34acc0db-6550-4748-a403-46ae758a858b",
-  "versionCounter": 37,
+  "versionId": "781b423e-513a-4075-a8d9-0e9005ee3069",
+  "activeVersionId": "781b423e-513a-4075-a8d9-0e9005ee3069",
+  "versionCounter": 41,
   "triggerCount": 0,
   "tags": [
     {

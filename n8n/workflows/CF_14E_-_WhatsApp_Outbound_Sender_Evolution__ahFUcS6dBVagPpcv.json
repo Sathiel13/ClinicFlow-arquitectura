@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-12T20:27:55.000Z",
+  "updatedAt": "2026-11-24T18:23:32.000Z",
   "createdAt": "2026-04-20T14:36:56.660Z",
   "id": "ahFUcS6dBVagPpcv",
   "name": "[CF] 14E - WhatsApp Outbound Sender (Evolution)",
@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const envelope = $input.first().json;\nconst outbound = envelope._outbound;\nconst to       = envelope.user?.wa_number;\nconst instance = envelope.tenant?.evo_instance_name ?? $vars?.CF_EVO_INSTANCE;\n\nif (!outbound?.body) return [{ json: { ...envelope, _skip: true } }];\n\n// Evolution con Baileys NO soporta botones nativos.\n// Convertimos todo a texto formateado con opciones numeradas.\nfunction buildTextFromButtons(body, buttons) {\n  if (!buttons || buttons.length === 0) return body;\n  const opts = buttons.map((b, i) => `${i + 1}. ${b.title}`).join('\\n');\n  return `${body}\\n\\n${opts}`;\n}\n\nfunction buildTextFromList(body, list) {\n  if (!list?.sections) return body;\n  let text = body + '\\n';\n  for (const section of list.sections) {\n    if (section.title) text += `\\n*${section.title}*\\n`;\n    for (const row of section.rows) {\n      text += `• ${row.title}`;\n      if (row.description) text += ` — ${row.description}`;\n      text += '\\n';\n    }\n  }\n  text += '\\n_Responde con el número o nombre de la opción que deseas._';\n  return text;\n}\n\nlet finalText = '';\n\nswitch (outbound.type) {\n  case 'text':\n    finalText = outbound.body;\n    break;\n  case 'buttons':\n    finalText = buildTextFromButtons(outbound.body, outbound.buttons);\n    break;\n  case 'list':\n    finalText = buildTextFromList(outbound.body, outbound.list);\n    break;\n  default:\n    finalText = outbound.body;\n}\n\nconst endpoint = `/message/sendText/${instance}`;\nconst payload  = { number: to, text: finalText };\n\nreturn [{ json: { ...envelope, _skip: false, _endpoint: endpoint, _payload: payload } }];"
+        "jsCode": "const envelope = $input.first().json;\nconst outbound = envelope._outbound;\nconst to       = envelope.user?.wa_number;\nconst instance = envelope.tenant?.evo_instance_name ?? $vars?.CF_EVO_INSTANCE;\n\nif (!outbound?.body) return [{ json: { ...envelope, _skip: true } }];\n\n// Evolution con Baileys NO soporta botones nativos.\n// Convertimos todo a texto formateado con opciones numeradas.\nfunction buildTextFromButtons(body, buttons) {\n  if (!buttons || buttons.length === 0) return body;\n  const opts = buttons.map((b, i) => `${i + 1}. ${b.title}`).join('\\n');\n  return `${body}\\n\\n${opts}`;\n}\n\nfunction buildTextFromList(body, list) {\n  if (!list?.sections) return body;\n  let text = body + '\\n';\n  for (const section of list.sections) {\n    if (section.title) text += `\\n*${section.title}*\\n`;\n    for (const row of section.rows) {\n      text += `• ${row.title}`;\n      if (row.description) text += ` — ${row.description}`;\n      text += '\\n';\n    }\n  }\n  text += '\\n_Responde con el número o nombre de la opción que deseas._';\n  return text;\n}\n\nlet finalText = '';\n\nswitch (outbound.type) {\n  case 'text':\n    finalText = outbound.body;\n    break;\n  case 'buttons':\n    finalText = buildTextFromButtons(outbound.body, outbound.buttons);\n    break;\n  case 'list':\n    finalText = buildTextFromList(outbound.body, outbound.list);\n    break;\n  default:\n    finalText = outbound.body;\n}\n\n// La IA (gpt-oss) escribe Markdown: **negritas**, ### títulos, \"  \" al final de línea.\n// WhatsApp usa *negritas* y no tiene títulos.\nfinalText = String(finalText ?? '')\n  .replace(/\\*\\*([^*\\n]+?)\\*\\*/g, '*$1*')\n  .replace(/__([^_\\n]+?)__/g, '_$1_')\n  .replace(/^#{1,6}\\s*(.+)$/gm, '*$1*')\n  .replace(/^\\s*[-*]\\s+(?=\\S)/gm, '• ')\n  .replace(/[ \\t]+\\n/g, '\\n')\n  .replace(/\\n{3,}/g, '\\n\\n')\n  .trim();\n\nconst endpoint = `/message/sendText/${instance}`;\nconst payload  = { number: to, text: finalText };\n\nreturn [{ json: { ...envelope, _skip: false, _endpoint: endpoint, _payload: payload } }];"
       },
       "id": "4e906a6b-6532-4a36-947e-00034770c5e0",
       "name": "Build Payload",
@@ -374,9 +374,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "24ba18e9-a051-49c1-b386-6ab15106067a",
-  "activeVersionId": "24ba18e9-a051-49c1-b386-6ab15106067a",
-  "versionCounter": 47,
+  "versionId": "776767a8-2d60-489a-874f-fd32a44b6d37",
+  "activeVersionId": "776767a8-2d60-489a-874f-fd32a44b6d37",
+  "versionCounter": 51,
   "triggerCount": 0,
   "tags": [
     {

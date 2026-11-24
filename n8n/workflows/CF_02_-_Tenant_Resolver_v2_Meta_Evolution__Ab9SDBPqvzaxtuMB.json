@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-29T05:36:40.000Z",
+  "updatedAt": "2026-11-24T18:23:06.000Z",
   "createdAt": "2026-04-20T14:33:26.457Z",
   "id": "Ab9SDBPqvzaxtuMB",
   "name": "[CF] 02 - Tenant Resolver (v2 Meta + Evolution)",
@@ -269,7 +269,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Construye Envelope final con tenant + settings completos\nconst prev     = $('¿Tenant activo?').item.json;\nconst t        = prev._tenant_row;\nconst settRows = $input.first().json;\nconst settings = (Array.isArray(settRows) ? settRows[0] : settRows) ?? {};\n\nconst envelope = {\n  tenant: {\n    tenant_id:           t.id,\n    wa_phone_number_id:  t.wa_phone_number_id  ?? null,\n    evo_instance_name:   t.evo_instance_name   ?? null,\n    calendar_id:         t.calendar_id         ?? null,\n    timezone:            t.timezone            ?? 'America/Mexico_City',\n    name:                t.name,\n    settings: {\n      welcome_message:        settings.welcome_message        ?? null,\n      about_text:             settings.about_text             ?? null,\n      google_maps_url:        settings.google_maps_url        ?? null,\n      phone_contact:          settings.phone_contact          ?? null,\n      faq_json:               settings.faq_json               ?? [],\n      assistant_prompt:       settings.assistant_prompt       ?? null,\n      working_hours_json:     settings.working_hours_json     ?? {},\n      cancellation_policy:    settings.cancellation_policy    ?? null,\n      booking_buffer_minutes: settings.booking_buffer_minutes ?? 0,\n      calcom_event_type_id:   settings.calcom_event_type_id   ?? null,\n      is_bot_enabled:         settings.is_bot_enabled         ?? true\n    }\n  },\n  user:    prev.user,\n  patient: prev.patient,\n  session: prev.session,\n  message: prev.message,\n  routing: prev.routing,\n  _channel: prev._channel ?? 'meta',\n  meta:    prev.meta\n};\n\nreturn [{ json: envelope }];"
+        "jsCode": "// Construye Envelope final con tenant + settings completos\nconst prev     = $('¿Tenant activo?').item.json;\nconst t        = prev._tenant_row;\nconst settRows = $input.first().json;\nconst settings = (Array.isArray(settRows) ? settRows[0] : settRows) ?? {};\n\nconst envelope = {\n  tenant: {\n    tenant_id:           t.id,\n    wa_phone_number_id:  t.wa_phone_number_id  ?? null,\n    evo_instance_name:   t.evo_instance_name   ?? null,\n    calendar_id:         t.calendar_id         ?? null,\n    timezone:            t.timezone            ?? 'America/Mexico_City',\n    name:                t.name,\n    settings: {\n      welcome_message:        settings.welcome_message        ?? null,\n      business_address:       settings.business_address       ?? null,\n      privacy_notice:         settings.privacy_notice         ?? null,\n      about_text:             settings.about_text             ?? null,\n      google_maps_url:        settings.google_maps_url        ?? null,\n      phone_contact:          settings.phone_contact          ?? null,\n      faq_json:               settings.faq_json               ?? [],\n      assistant_prompt:       settings.assistant_prompt       ?? null,\n      working_hours_json:     settings.working_hours_json     ?? {},\n      cancellation_policy:    settings.cancellation_policy    ?? null,\n      booking_buffer_minutes: settings.booking_buffer_minutes ?? 0,\n      calcom_event_type_id:   settings.calcom_event_type_id   ?? null,\n      is_bot_enabled:         settings.is_bot_enabled         ?? true\n    }\n  },\n  user:    prev.user,\n  patient: prev.patient,\n  session: prev.session,\n  message: prev.message,\n  routing: prev.routing,\n  _channel: prev._channel ?? 'meta',\n  meta:    prev.meta\n};\n\nreturn [{ json: envelope }];"
       },
       "id": "3f747f57-88bd-4324-b504-d90fce978284",
       "name": "Build Envelope con Tenant",
@@ -482,9 +482,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "ab7bc969-39ae-4f07-a9e8-648ce824dcdf",
-  "activeVersionId": "ab7bc969-39ae-4f07-a9e8-648ce824dcdf",
-  "versionCounter": 37,
+  "versionId": "abdd908d-4ea9-4bf0-a8b0-bd100d94176b",
+  "activeVersionId": "abdd908d-4ea9-4bf0-a8b0-bd100d94176b",
+  "versionCounter": 41,
   "triggerCount": 0,
   "tags": [
     {
