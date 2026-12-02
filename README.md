@@ -6,13 +6,17 @@ Plataforma multi-tenant de agendamiento de citas por WhatsApp: **n8n** (orquesta
 
 | Carpeta | Contenido |
 |---|---|
-| `n8n/workflows/` | Los 19 workflows activos `[CF]`, exportados del servidor y **sin secretos** (`{{REDACTED:...}}`) |
+| `n8n/workflows/` | Los 19 workflows activos `[CF]`, exportados del servidor por `deploy/backup.sh` y **sin secretos** (`{{REDACTED:...}}`). Es la versión que corre en producción |
 | `deploy/` | Producción: `docker-compose.prod.yml` (Caddy + n8n + Evolution + Postgres), `Caddyfile`, `backup.sh` |
 | `docker-compose.yml` | Entorno local de desarrollo |
-| `supabase/` | Migraciones de esquema y consultas de inspección |
-| `scripts/calcom/` | Utilidades de Cal.com (leen `CF_CALCOM_API_KEY` del entorno) |
-| `scripts/n8n/` | Parches de workflows y `sanitize_workflows.py` (limpia secretos antes de subir a git) |
-| `contexto_workflows_n8n.md` | Descripción de cada workflow |
+| `supabase/migrations/` | Cambios de esquema en orden: médicos (`providers`), identificador LID de WhatsApp (`users.wa_jid`), aviso de privacidad (`tenant_settings.privacy_notice`), correo y consentimiento de promociones (`users.email_asked_at`, `marketing_opt_in`) |
+| `supabase/seeds/` | `clinica_pruebas.sql`: clínica de pruebas con dos médicos (sin datos reales) |
+| `supabase/*.sql` | Consultas de inspección del esquema |
+| `scripts/calcom/` | Utilidades de Cal.com (leen `CF_CALCOM_API_KEY` del entorno); `setup_clinica_pruebas.js` crea la clínica de pruebas |
+| `scripts/n8n/` | Parches de workflows (`fix_week10.py`, `fix_groq_models.py`, `fix_lid_routing.py`, `fix_cf15_loop.py`, `fix_week11.py`, `fix_preferencias_horario.py`, `fix_correo_gracias.py`, `fix_confirmaciones.py`), `deploy_patch.sh` (aplica un parche en el servidor) y `sanitize_workflows.py` (limpia secretos antes de subir a git) |
+| `tests/n8n/` | 89 pruebas offline del código de los nodos (68 del router, 21 de los demás) |
+| `docs/` | Revisión funcional de noviembre y planes de prueba con WhatsApp real (semanas 10 y 11) |
+| `contexto_workflows_n8n.md` | Descripción de cada workflow activo |
 | `.env.example` | Variables necesarias (sin valores) |
 
 ## Flujo de un mensaje
@@ -21,12 +25,29 @@ Plataforma multi-tenant de agendamiento de citas por WhatsApp: **n8n** (orquesta
 WhatsApp → Evolution → CF-01E (filtro + dedup) → CF-01EA (audio→texto) → CF-01BE (normalizar)
   → CF-02 (tenant) → CF-03 (log) → CF-04 (usuario/sesión) → CF-05 (expiración) → CF-06 (router)
   → CF-07 paciente · CF-08 catálogo · CF-09 intención · CF-10 FAQ · CF-11 disponibilidad
-  → CF-12 reserva · CF-13 cancelar/reagendar · CF-16 admin
+  → CF-12 reserva · CF-13 cancelar/reagendar/mis citas · CF-16 admin
   → CF-14E (respuesta por Evolution)
 CF-15 recordatorios (cada 15 min) · CF-17 onboarding desde Tally
 ```
 
+Antes de pasar a los módulos, el router (CF-06) atiende sin IA las emergencias (respuesta fija con 911), "hablar con una persona" (pausa el bot 4 h en ese chat), "privacidad" y las confirmaciones pendientes (horario elegido con texto libre, cancelación y respuesta al recordatorio de 24 h).
+
+## Cambiar un workflow
+
+Los cambios se hacen con un script de parches, no a mano en n8n, para que sean reproducibles:
+
+```bash
+python scripts/n8n/fix_week11.py n8n/workflows /tmp/out   # aplica el parche a una copia
+node tests/n8n/router.test.js /tmp/out                      # 68 casos del router
+node tests/n8n/nodes.test.js /tmp/out                       # 21 casos de los demás nodos
+scripts/n8n/deploy_patch.sh scripts/n8n/fix_week11.py      # aplica en el servidor y publica
+```
+
+Si el parche ya está aplicado no escribe nada; para probar la versión en producción, corre las pruebas sobre `n8n/workflows`.
+
 ## Desplegar en un VPS
+
+Servidor actual: VPS en Hetzner con Caddy 2.10, n8n 2.11.3, Evolution API v2.3.7 y PostgreSQL 16.
 
 ```bash
 sudo install -d -o $USER /opt/clinicflow && cd /opt/clinicflow

@@ -69,9 +69,17 @@ services:
     networks: [clinicflow_net]
 
   evolution_api:
+    # La imagen 2.4.0 "homolog" (jul-2026) no arranca: le falta prisma.config.ts (Prisma 7). Se queda la v2.3.7.
     image: evoapicloud/evolution-api:v2.3.7
     container_name: clinicflow-evolution
     restart: unless-stopped
+    # La librería de cifrado imprime llaves de sesión en la consola sin importar LOG_LEVEL:
+    # limitar cuánto log se guarda
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
     depends_on:
       postgres:
         condition: service_healthy

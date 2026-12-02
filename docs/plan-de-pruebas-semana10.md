@@ -6,7 +6,7 @@ Actividad 06 del cronograma. Se ejecuta con un número de WhatsApp de pruebas co
 
 | Paso | Cómo | Listo |
 |---|---|---|
-| Elegir clínica de prueba | **Clínica Demo** (instancia `ClinicFlow-Pruebas-Demos`) o **Centro Médico del Patrocinio** (`Multimedico-test`, 6 doctores) | ☐ |
+| Clínica de prueba | **Clínica ClinicFlow Pruebas** (instancia `ClinicFlow-Pruebas-Demos`). Dra. Ana Torres: medicina general y certificado médico, lun–vie 9–14. Dr. Luis Méndez: medicina general y pediatría, lun–vie 16–20 y sáb 9–13. Se recrea con `scripts/calcom/setup_clinica_pruebas.js` + `supabase/seeds/clinica_pruebas.sql` | ☐ |
 | Conectar el número | Abrir `https://evo.89-167-5-55.sslip.io/manager`, entrar con la API key de Evolution, abrir la instancia → **QR** → en el teléfono: WhatsApp → Dispositivos vinculados → Vincular | ☐ |
 | Registrar un administrador | Agregar el número del admin en `tenant_admins` de esa clínica | ☐ |
 | Segundo teléfono | El "paciente" escribe desde **otro** número | ☐ |
@@ -17,9 +17,10 @@ Usa un número de pruebas, no el personal: Evolution conecta WhatsApp de forma n
 
 | # | Escribir | Resultado esperado | OK |
 |---|---|---|---|
-| P1 | `hola` | Saludo con el nombre de la clínica + menú 1/2/3 | ☐ |
+| P1 | `hola` | Saludo con el nombre de la clínica + menú (1/2/3; desde la semana 11 también 4 *Mis citas*) | ☐ |
 | P2 | `1` | Lista de servicios | ☐ |
-| P3 | número de un servicio | Lista de médicos (si hay varios) o pide nombre del paciente | ☐ |
+| P3 | número de **Consulta de medicina general** | Pregunta con qué médico (Dra. Ana Torres o Dr. Luis Méndez) | ☐ |
+| P3b | número de **Consulta pediátrica** | Va directo con el Dr. Luis Méndez (es el único) | ☐ |
 | P4 | nombre completo, p. ej. **`Paola Hernández`** | Lo registra y muestra horarios (**antes regresaba al menú**) | ☐ |
 | P5 | número de un horario | "✅ Tu cita quedó confirmada…" con fecha correcta | ☐ |
 | P6 | `cancelar` → número de la cita | Cita cancelada; desaparece en Cal.com | ☐ |

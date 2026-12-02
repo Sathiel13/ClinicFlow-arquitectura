@@ -1,6 +1,6 @@
 # Revisión funcional de ClinicFlow — noviembre 2026
 
-Revisión de los 19 workflows en producción (VPS Hetzner) y de los datos reales en Supabase. Fecha: 2 de noviembre de 2026.
+Revisión de los 19 workflows en producción (VPS Hetzner) y de los datos reales en Supabase. Fecha: 2 de noviembre de 2026. Estado actualizado al 1 de diciembre de 2026.
 
 ## 1. Qué hace hoy el sistema
 
@@ -12,17 +12,18 @@ Revisión de los 19 workflows en producción (VPS Hetzner) y de los datos reales
 | Evitar mensajes duplicados | `claim_inbound_message` en Supabase | 01E |
 | Multi-clínica | Identifica la clínica por la instancia de Evolution | 02 |
 | Recordar la conversación | `session_state` por usuario; expira a los 30 min de inactividad | 04, 05 |
-| Menú | 1 Agendar · 2 Servicios · 3 Preguntas frecuentes (saludo humanizado con IA) | 06 |
+| Menú | 1 Agendar · 2 Servicios · 3 Preguntas frecuentes (saludo humanizado con IA). Desde la semana 11: 4 Mis citas | 06 |
 | Entender texto libre | Palabras clave + clasificador de intención con IA (agendar, servicios, cancelar, reagendar, FAQ, saludo) | 06, 09 |
 | Elegir servicio | Por número, nombre, sinónimos o IA ("me duele el pecho" → cardiología) | 08 |
 | Elegir médico | Si el servicio lo dan varios doctores | 08 |
 | Pacientes por número | Un mismo WhatsApp puede agendar para varias personas (familia) | 07 |
 | Ver horarios | Cal.com, próximos 14 días, hasta 8 opciones agrupadas por día | 11 |
 | Elegir horario | Por número o en lenguaje natural ("el martes a las 10") con IA | 06, 11 |
-| Reservar | Crea la cita en Cal.com y en Supabase; confirmación humanizada con IA | 12 |
-| Cancelar / reagendar | Escribiendo "cancelar" o "reagendar"; muestra sus próximas citas | 13 |
+| Reservar | Crea la cita en Cal.com y en Supabase; confirmación humanizada con IA. Desde la semana 11, si el horario se eligió con texto libre se pide confirmar antes | 06, 12 |
+| Cancelar / reagendar | Escribiendo "cancelar" o "reagendar" (o desde *Mis citas*); muestra sus próximas citas. Desde la semana 11 pide confirmar antes de cancelar | 13 |
 | Preguntas frecuentes | IA con el contexto de la clínica (FAQ, horario, ubicación, políticas) | 10 |
-| Recordatorios | 24 h y 2 h antes, humanizados con IA | 15 |
+| Recordatorios | 24 h y 2 h antes, humanizados con IA. Desde la semana 11, el de 24 h pide confirmar, cancelar o reagendar | 15 |
+| Emergencias, recepción y privacidad | Semana 11: respuesta fija con 911, "hablar con una persona" pausa el bot 4 h, aviso de privacidad | 06 |
 
 ### Clínica
 
@@ -42,6 +43,12 @@ Revisión de los 19 workflows en producción (VPS Hetzner) y de los datos reales
 ### Bugs (corregir antes de probar con un número real)
 
 > **Estado al 2 de noviembre:** B1, B2, B3, B4, B5 y B7 corregidos y en producción (`scripts/n8n/fix_week10.py`), con 21 pruebas del código de los nodos. Falta probarlos con un número real: ver `docs/plan-de-pruebas-semana10.md`. B6 queda para la semana 11.
+>
+> **Estado al 13 de noviembre (en producción):** Groq retiró los modelos llama → `gpt-oss-20b/120b` (`fix_groq_models.py`); respuestas al LID de WhatsApp (`fix_lid_routing.py`); los recordatorios nunca se enviaban por un ciclo mal conectado en CF-15 (`fix_cf15_loop.py`).
+>
+> **Estado al 24 de noviembre (en producción):** el servidor volvió a responder y el parche se desplegó; el respaldo del servidor de ese día (24-nov 12:28, commit `02addb3`) ya contiene los cambios. `fix_week11.py` resuelve B6, F1, F3, F4, F6, F7 y M2, más B8 (confirmar antes de cancelar), B9 (preguntas de precio), B10 (política de cancelación), formato de WhatsApp en respuestas de IA y FAQ con servicios reales. 39 pruebas offline en `tests/n8n/`. Plan: `docs/plan-de-pruebas-semana11.md`. También cubre F5 (hablar con recepción: pausa el bot 4 h en ese chat).
+>
+> **Estado al 1 de diciembre:** las 39 pruebas offline pasan sobre los workflows en producción. Pendientes: ejecutar los planes de prueba de las semanas 10 y 11 con un número real, F2 (asistió/no asistió), M1/M3 y mover las llaves a Credenciales de n8n.
 
 | # | Problema | Evidencia | Impacto |
 |---|---|---|---|
@@ -88,14 +95,14 @@ Revisión de los 19 workflows en producción (VPS Hetzner) y de los datos reales
 
 ## 3. Plan propuesto (alineado al cronograma, entrega 10 de diciembre)
 
-| Semana | Actividad del cronograma | Trabajo | Esfuerzo |
-|---|---|---|---|
-| **10** (3–9 nov) | 05/06 Flujos + mensajería | B1, B2, B3, B4, B5, B7 · admins y limpieza de tenants · **conectar número y pruebas** | Medio |
-| **11** (10–16 nov) | 07 Citas y recordatorios | F1 confirmación + liberación · B6 confirmar horario elegido por IA · F6 "Mis citas" | Medio-alto |
-| **12** (17–23 nov) | 07 Citas y recordatorios | F2 asistió/no asistió (comando admin + resumen diario) · F5 pasar con humano | Medio |
-| **13** (24–30 nov) | 08/09 Despliegue + IA | F3 emergencias · F4 aviso de privacidad · M1–M3 · F7 memoria FAQ · llaves a Credenciales | Medio |
-| **14** (1–7 dic) | 10 Pruebas y documentación | Pruebas integrales con la clínica piloto, métricas, documentación | — |
-| 8–10 dic | — | Colchón | — |
+| Semana | Actividad del cronograma | Trabajo | Esfuerzo | Estado al 1-dic |
+|---|---|---|---|---|
+| **10** (3–9 nov) | 05/06 Flujos + mensajería | B1, B2, B3, B4, B5, B7 · admins y limpieza de tenants · **conectar número y pruebas** | Medio | Código en producción; falta la prueba con número real |
+| **11** (10–16 nov) | 07 Citas y recordatorios | F1 confirmación + liberación · B6 confirmar horario elegido por IA · F6 "Mis citas" | Medio-alto | En producción (24-nov) |
+| **12** (17–23 nov) | 07 Citas y recordatorios | F2 asistió/no asistió (comando admin + resumen diario) · F5 pasar con humano | Medio | F5 en producción; F2 pendiente |
+| **13** (24–30 nov) | 08/09 Despliegue + IA | F3 emergencias · F4 aviso de privacidad · M1–M3 · F7 memoria FAQ · llaves a Credenciales | Medio | F3, F4, F7 y M2 en producción; M1, M3 y llaves pendientes |
+| **14** (1–7 dic) | 10 Pruebas y documentación | Pruebas integrales con la clínica piloto, métricas, documentación | — | En curso |
+| 8–10 dic | — | Colchón | — | — |
 
 ### Para después del 10 de diciembre
 
