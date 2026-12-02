@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClinicFlow en números</title>
+<meta name="description" content="Métricas reales y en vivo de ClinicFlow: citas agendadas por WhatsApp, mensajes atendidos y más.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232a78d6'/><path d='M9 17l5 5 9-11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f6f4;
+    --surface-1: #fcfcfb;
+    --border: #e4e3df;
+    --grid: #ecebe7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #77756f;
+    --series-1: #2a78d6;
+    --series-1-soft: #2a78d61a;
+    --good: #008300;
+    --warn: #b36b00;
+    --bad: #c93a39;
+    --radius: 14px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121211;
+      --surface-1: #1a1a19;
+      --border: #2c2c2a;
+      --grid: #262625;
+      --text-primary: #f0efec;
+      --text-secondary: #c3c2b7;
+      --text-muted: #8f8e86;
+      --series-1: #3987e5;
+      --series-1-soft: #3987e526;
+      --good: #0ca30c;
+      --warn: #d99a2b;
+      --bad: #e66767;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary); line-height: 1.5; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 20px 64px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+  .brand { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--series-1); margin: 0 0 6px; }
+  h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.1; margin: 0; letter-spacing: -.02em; }
+  .lede { color: var(--text-secondary); margin: 10px 0 0; max-width: 560px; }
+  .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .label { font-size: 13px; color: var(--text-secondary); margin: 0; }
+  .value { font-size: 32px; font-weight: 650; letter-spacing: -.02em; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+  .hero .value { font-size: 48px; }
+  .sub { font-size: 13px; color: var(--text-muted); margin: 2px 0 0; }
+
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .section-sub { font-size: 13px; color: var(--text-muted); margin: 0 0 16px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 200px; overflow: visible; }
+  .chart .axis text { font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .bar { fill: var(--series-1); }
+  .chart .hit { fill: transparent; cursor: default; }
+  .chart .hit:hover + .bar { fill: color-mix(in srgb, var(--series-1) 80%, var(--text-primary)); }
+  .tooltip { position: absolute; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
+             font-size: 12px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; }
+  .tooltip.show { opacity: 1; }
+  .empty { height: 200px; display: grid; place-items: center; color: var(--text-muted); font-size: 14px; }
+
+  .status { display: grid; gap: 10px; }
+  .status-row { display: grid; grid-template-columns: 130px 1fr 48px; align-items: center; gap: 12px; font-size: 14px; }
+  .status-row .track { height: 10px; background: var(--grid); border-radius: 999px; overflow: hidden; }
+  .status-row .fill { height: 100%; background: var(--series-1); border-radius: 999px; transition: width .4s; }
+  .status-row .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+
+  details { margin-top: 12px; font-size: 13px; color: var(--text-secondary); }
+  summary { cursor: pointer; }
+  table { border-collapse: collapse; margin-top: 8px; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  th:not(:first-child), td:not(:first-child) { text-align: right; }
+
+  .appts { max-height: 520px; overflow: auto; margin-top: 4px; }
+  .appts table { margin-top: 0; font-size: 14px; color: var(--text-primary); }
+  .appts th { position: sticky; top: 0; background: var(--surface-1); color: var(--text-secondary); font-weight: 600; font-size: 13px; }
+  .appts th, .appts td { text-align: left !important; padding: 8px 10px; }
+  .appts td.muted { color: var(--text-muted); }
+  .appts td:first-child, .appts td:last-child, .appts th { white-space: nowrap; }
+  .appts table { min-width: 620px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--text-muted)); }
+  .pill.reserved  { --c: var(--series-1); }
+  .pill.confirmed { --c: var(--good); }
+  .pill.cancelled { --c: var(--bad); }
+  .pill.no_show   { --c: var(--warn); }
+  footer { color: var(--text-muted); font-size: 13px; border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .banner { background: color-mix(in srgb, var(--bad) 12%, var(--surface-1)); border: 1px solid color-mix(in srgb, var(--bad) 40%, var(--border));
+            border-radius: var(--radius); padding: 12px 16px; margin-bottom: 24px; font-size: 14px; display: none; }
+  .banner.show { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="brand">ClinicFlow</p>
+      <h1>ClinicFlow en números</h1>
+      <p class="lede">Métricas reales de todo el historial del asistente de citas por WhatsApp.</p>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <section class="hero" aria-label="Métricas principales">
+    <div class="card"><p class="label">Citas agendadas</p><p class="value" data-k="appointments.total">—</p><p class="sub" id="sub-upcoming">&nbsp;</p></div>
+    <div class="card"><p class="label">Mensajes atendidos</p><p class="value" data-k="messages.total">—</p><p class="sub" id="sub-messages">&nbsp;</p></div>
+    <div class="card"><p class="label">Pacientes registrados</p><p class="value" data-k="patients">—</p><p class="sub" id="sub-contacts">&nbsp;</p></div>
+  </section>
+
+  <section class="grid" aria-label="Más métricas">
+    <div class="card"><p class="label">Conversaciones</p><p class="value" data-k="messages.conversations">—</p></div>
+    <div class="card"><p class="label">Recordatorios enviados</p><p class="value" id="reminders">—</p></div>
+    <div class="card"><p class="label">Clínicas activas</p><p class="value" data-k="clinics">—</p></div>
+    <div class="card"><p class="label">Médicos</p><p class="value" data-k="providers">—</p></div>
+    <div class="card"><p class="label">Servicios</p><p class="value" data-k="services">—</p></div>
+  </section>
+
+  <section class="charts" aria-label="Actividad diaria">
+    <div class="card">
+      <h2>Mensajes por día</h2>
+      <p class="section-sub" id="range-msg">&nbsp;</p>
+      <div class="chart" id="chart-messages"></div>
+    </div>
+    <div class="card">
+      <h2>Citas creadas por día</h2>
+      <p class="section-sub" id="range-appt">&nbsp;</p>
+      <div class="chart" id="chart-appointments"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:32px" aria-label="Estado de las citas">
+    <h2>Estado de las citas</h2>
+    <p class="section-sub">Todas las citas del historial</p>
+    <div class="status" id="status"></div>
+    <details>
+      <summary>Ver actividad diaria como tabla</summary>
+      <table><thead><tr><th>Día</th><th>Mensajes</th><th>Citas</th></tr></thead><tbody id="table"></tbody></table>
+    </details>
+  </section>
+
+  <section class="card" style="margin-bottom:32px" aria-label="Todas las citas">
+    <h2>Todas las citas <span id="appts-count" style="color:var(--text-muted);font-weight:500"></span></h2>
+    <p class="section-sub">Historial completo, de la más reciente a la más antigua. Sin datos del paciente.</p>
+    <div class="appts">
+      <table>
+        <thead><tr><th>Fecha de la cita</th><th>Servicio</th><th>Especialidad</th><th>Estado</th><th>Agendada el</th></tr></thead>
+        <tbody id="appts"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>Sin datos personales: ninguna información de pacientes, médicos ni clínicas.</span>
+    <span id="since">&nbsp;</span>
+  </footer>
+</main>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const cfg = window.CLINICFLOW_CONFIG || {};
+  const fmt = new Intl.NumberFormat("es-MX");
+  const dayFmt = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" });
+  const longFmt = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric" });
+  const whenFmt = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Mexico_City" });
+  const STATUS = { reserved: "Agendada", confirmed: "Confirmada", cancelled: "Cancelada", no_show: "No asistió" };
+  const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const $ = (id) => document.getElementById(id);
+  const get = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
+  const parseDay = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  let lastOk = null, lastData = null;
+
+  async function load() {
+    const url = cfg.metricsUrl || `${cfg.supabaseUrl}/rest/v1/rpc/public_metrics`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}`, "Content-Type": "application/json" },
+      body: "{}",
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function render(m) {
+    document.querySelectorAll("[data-k]").forEach((el) => {
+      const v = get(m, el.dataset.k);
+      el.textContent = v == null ? "—" : fmt.format(v);
+    });
+    const a = m.appointments, msg = m.messages;
+    $("reminders").textContent = fmt.format(m.reminders.h24 + m.reminders.h2);
+    $("sub-upcoming").textContent = `${fmt.format(a.upcoming)} ${a.upcoming === 1 ? "próxima" : "próximas"}`;
+    $("sub-messages").textContent = `${fmt.format(msg.inbound)} recibidos · ${fmt.format(msg.outbound)} enviados`;
+    $("sub-contacts").textContent = `${fmt.format(m.contacts)} ${m.contacts === 1 ? "contacto" : "contactos"} de WhatsApp`;
+    $("since").textContent = m.since ? `Datos desde el ${longFmt.format(new Date(m.since))}` : "";
+
+    const daily = m.daily || [];
+    const range = daily.length ? `${dayFmt.format(parseDay(daily[0].date))} – ${dayFmt.format(parseDay(daily[daily.length - 1].date))}` : "";
+    $("range-msg").textContent = $("range-appt").textContent = range ? `${range} (máx. 90 días)` : " ";
+    barChart($("chart-messages"), daily, "messages", "mensajes");
+    barChart($("chart-appointments"), daily, "appointments", "citas");
+
+    const rows = [
+      ["Agendadas", a.reserved], ["Confirmadas", a.confirmed], ["Canceladas", a.cancelled], ["No asistió", a.no_show],
+    ];
+    const max = Math.max(1, ...rows.map((r) => r[1]));
+    $("status").innerHTML = rows.map(([k, v]) => `
+      <div class="status-row"><span>${k}</span>
+        <div class="track" role="img" aria-label="${k}: ${v}"><div class="fill" style="width:${(v / max) * 100}%"></div></div>
+        <span class="n">${fmt.format(v)}</span></div>`).join("");
+
+    const list = m.appointments_list || [];
+    $("appts-count").textContent = `(${fmt.format(list.length)})`;
+    $("appts").innerHTML = list.length ? list.map((c) => {
+      const past = new Date(c.start_at) < new Date();
+      return `<tr><td>${esc(whenFmt.format(new Date(c.start_at)))}${past ? ' <span class="muted" style="color:var(--text-muted);font-size:12px">· pasada</span>' : ""}</td>
+        <td>${esc(c.service || "—")}</td><td class="muted">${esc(c.specialty || "—")}</td>
+        <td><span class="pill ${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span></td>
+        <td class="muted">${esc(dayFmt.format(new Date(c.created_at)))}</td></tr>`;
+    }).join("") : `<tr><td colspan="5" class="muted">Sin citas todavía</td></tr>`;
+
+    $("table").innerHTML = daily.slice().reverse().map((d) =>
+      `<tr><td>${dayFmt.format(parseDay(d.date))}</td><td>${fmt.format(d.messages)}</td><td>${fmt.format(d.appointments)}</td></tr>`).join("");
+  }
+
+  // Columnas de una sola serie con eje Y "redondo", rejilla tenue y tooltip al pasar el cursor.
+  function barChart(el, data, key, unit) {
+    if (!data.length || data.every((d) => d[key] === 0)) { el.innerHTML = `<div class="empty">Sin actividad todavía</div>`; return; }
+    const W = Math.max(280, Math.round(el.clientWidth || 600)), H = 200, L = 32, R = 4, T = 8, B = 22;
+    const maxV = Math.max(...data.map((d) => d[key]));
+    const step = niceStep(maxV);
+    const top = Math.ceil(maxV / step) * step;
+    const y = (v) => T + (H - T - B) * (1 - v / top);
+    const slot = (W - L - R) / data.length;
+    const bw = Math.max(2, Math.min(28, slot - 2));
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${unit} por día">`;
+    s += `<g class="axis">`;
+    for (let v = 0; v <= top; v += step) s += `<line class="gridline" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt.format(v)}</text>`;
+    const every = Math.ceil(data.length / Math.max(2, Math.floor(W / 90)));
+    data.forEach((d, i) => { if (i % every === 0) s += `<text x="${L + slot * i + slot / 2}" y="${H - 4}" text-anchor="middle">${dayFmt.format(parseDay(d.date))}</text>`; });
+    s += `</g>`;
+    data.forEach((d, i) => {
+      const x = L + slot * i + (slot - bw) / 2, v = d[key], h = (H - T - B) - (y(v) - T);
+      const r = Math.min(4, bw / 2, h);
+      s += `<rect class="hit" data-i="${i}" x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}"/>`;
+      if (v > 0) s += `<path class="bar" d="M${x},${y(0)} V${y(v) + r} Q${x},${y(v)} ${x + r},${y(v)} H${x + bw - r} Q${x + bw},${y(v)} ${x + bw},${y(v) + r} V${y(0)} Z"/>`;
+      else s += `<g></g>`;
+    });
+    s += `</svg>`;
+    el.innerHTML = s;
+    const tip = $("tooltip");
+    el.querySelectorAll(".hit").forEach((hit) => {
+      hit.addEventListener("mousemove", (e) => {
+        const d = data[+hit.dataset.i];
+        tip.textContent = `${dayFmt.format(parseDay(d.date))}: ${fmt.format(d[key])} ${unit}`;
+        tip.style.left = `${e.pageX}px`; tip.style.top = `${e.pageY - 8}px`;
+        tip.classList.add("show");
+      });
+      hit.addEventListener("mouseleave", () => tip.classList.remove("show"));
+    });
+  }
+  function niceStep(max) {
+    if (max <= 4) return 1;
+    const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw)), n = raw / mag;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
+  }
+
+  async function refresh() {
+    try {
+      lastData = await load();
+      render(lastData);
+      lastOk = true;
+      $("banner").classList.remove("show");
+    } catch (err) {
+      console.error("ClinicFlow métricas:", err);
+      if (!lastOk) {
+        $("banner").textContent = "No se pudieron cargar las métricas. Se reintentará automáticamente.";
+        $("banner").classList.add("show");
+      }
+    }
+  }
+
+  let rz;
+  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => lastData && render(lastData), 150); });
+
+  refresh();
+  setInterval(refresh, (cfg.refreshSeconds || 30) * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>

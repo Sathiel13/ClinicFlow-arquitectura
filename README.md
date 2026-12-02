@@ -15,6 +15,7 @@ Plataforma multi-tenant de agendamiento de citas por WhatsApp: **n8n** (orquesta
 | `scripts/calcom/` | Utilidades de Cal.com (leen `CF_CALCOM_API_KEY` del entorno); `setup_clinica_pruebas.js` crea la clínica de pruebas |
 | `scripts/n8n/` | Parches de workflows (`fix_week10.py`, `fix_groq_models.py`, `fix_lid_routing.py`, `fix_cf15_loop.py`, `fix_week11.py`, `fix_preferencias_horario.py`, `fix_correo_gracias.py`, `fix_confirmaciones.py`), `deploy_patch.sh` (aplica un parche en el servidor) y `sanitize_workflows.py` (limpia secretos antes de subir a git) |
 | `tests/n8n/` | 89 pruebas offline del código de los nodos (68 del router, 21 de los demás) |
+| `landing/` | Landing pública de métricas en vivo (solo agregados). Lee `public_metrics()` de Supabase con la anon key (`landing/config.js`); se publica en GitHub Pages con `.github/workflows/landing-pages.yml` |
 | `docs/` | Revisión funcional de noviembre y planes de prueba con WhatsApp real (semanas 10 y 11) |
 | `contexto_workflows_n8n.md` | Descripción de cada workflow activo |
 | `.env.example` | Variables necesarias (sin valores) |
