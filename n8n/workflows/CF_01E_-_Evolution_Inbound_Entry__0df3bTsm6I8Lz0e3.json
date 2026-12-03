@@ -541,27 +541,16 @@
       "rl": {
         "ClinicFlow-Pruebas-Demos|{{REDACTED:PHONE}}@s.whatsapp.net": {
           "ts": [
-            1796163063548,
-            1796163092980,
-            1796163106376,
-            1796163123197
+            1796241451922
           ],
           "texts": [
             {
-              "t": 1796163015537,
-              "v": "1crisram17@gmail.com"
-            },
-            {
-              "t": 1796163047064,
-              "v": "nuevo"
-            },
-            {
-              "t": 1796163063548,
-              "v": "cristiano ronaldo"
+              "t": 1796241451922,
+              "v": "a partir de mañana papi"
             }
           ],
           "mutedUntil": 0,
-          "last": 1796163123197
+          "last": 1796241451922
         }
       }
     }
@@ -569,7 +558,7 @@
   "meta": null,
   "versionId": "efe0a51e-7f54-47d6-8331-c7021604fd0c",
   "activeVersionId": "efe0a51e-7f54-47d6-8331-c7021604fd0c",
-  "versionCounter": 137,
+  "versionCounter": 138,
   "triggerCount": 1,
   "tags": [
     {
