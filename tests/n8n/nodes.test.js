@@ -23,6 +23,18 @@ const env = { tenant: { tenant_id: 't', name: 'Clínica Pruebas', timezone: 'Ame
   const r4 = new Function('$input', d)({ first: () => ({ json: { ...env, message: { text: '4' }, _cr_action: 'list_lookup' } }) })[0].json;
   check('Detectar acción respeta list_lookup', r4._cr_action === 'list_lookup');
 }
+// CF-13 reagendar conserva médico y calendario
+{
+  const c = code(wf('vo8DMR34ff68xDnS'), 'Prep Reagendar');
+  const appt = { id: 'a6', service_id: 's1', patient_id: 'p1', provider_id: 'luis', providers: { name: 'Dr. Luis Méndez' },
+    services: { name: 'Consulta pediátrica', duration_minutes: 30, provider_services: [{ provider_id: 'ana', calcom_event_type_id: '111' }, { provider_id: 'luis', calcom_event_type_id: '7743888' }] } };
+  const r = new Function('$', '$input', c)(mk$({ 'Recover appointment': { ...env, session: {}, _cr_booking_uid: 'uid1', _cr_appt: appt } }), {})[0].json;
+  const pc = r._session_update.pending_context;
+  check('Reagendar: usa el calendario del médico de la cita', pc.calcom_event_type_id === '7743888' && pc.provider_id === 'luis' && pc.provider_name === 'Dr. Luis Méndez' && pc.reschedule_uid === 'uid1', JSON.stringify(pc));
+  check('Reagendar: médico activo en la sesión', r.session.active_provider_id === 'luis' && r._session_update.current_step === 'select_slot');
+  const r2 = new Function('$', '$input', c)(mk$({ 'Recover appointment': { ...env, session: {}, _cr_booking_uid: 'u', _cr_appt: { ...appt, provider_id: null, services: { name: 'X', provider_services: [{ provider_id: 'solo', calcom_event_type_id: '999' }] } } } }), {})[0].json;
+  check('Reagendar: cita vieja sin médico → único médico del servicio', r2._session_update.pending_context.calcom_event_type_id === '999');
+}
 // CF-10 FAQ context
 {
   const w = wf('M5CToAdeEBxfYnvz');

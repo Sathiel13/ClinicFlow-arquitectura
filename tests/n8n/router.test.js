@@ -68,6 +68,10 @@ const cases = [
   ['cancelar: respuesta rara → vuelve a preguntar', base('a ver', 'confirm_cancel', { cancel_appt: appt }), r => r._route === 'direct_reply' && /Cancelamos tu cita/.test(r._outbound.body)],
   ['recordatorio: "sí, ahí estaré" → confirmada', base('sí, ahí estaré', 'reminder_reply', { reminder_appt: appt }), r => r._appt_update?.patch?.status === 'confirmed'],
   ['recordatorio: "no voy a poder ir" → confirmar cancelación', base('no voy a poder ir', 'reminder_reply', { reminder_appt: appt }), r => r._session_update?.current_step === 'confirm_cancel'],
+  // ── Reagendar (fix_reagendar_medico.py) ──
+  ['"agendar" en la lista de horarios → consulta de nuevo', base('agendar', 'awaiting_slot_selection', { available_slots: slots, all_slots: allSlots }), r => r._route === 'availability' && !r._slot_selection_invalid],
+  ['"horarios" tras un error → consulta de nuevo', base('horarios', 'awaiting_slot_selection', { available_slots: slots }), r => r._route === 'availability' && !r._slot_selection_invalid],
+  ['texto sin sentido en la lista sigue marcando inválido', base('blablabla', 'awaiting_slot_selection', { available_slots: slots, all_slots: allSlots }), r => r._route === 'availability' && r._slot_selection_invalid === true],
   ['emergencia', base('no puedo respirar y me duele el pecho'), r => r._route === 'direct_reply' && /911/.test(r._outbound.body)],
   ['emergencia con bot pausado', base('mi hijo tuvo una convulsión', 'idle', {}, { botOff: true }), r => r._route === 'direct_reply' && /911/.test(r._outbound.body)],
   ['pregunta sobre urgencias NO es emergencia', base('¿atienden emergencias?'), r => r._route !== 'direct_reply'],
