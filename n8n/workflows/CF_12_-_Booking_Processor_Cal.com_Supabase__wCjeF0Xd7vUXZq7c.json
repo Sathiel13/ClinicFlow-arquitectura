@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T22:06:05.000Z",
+  "updatedAt": "2026-12-04T01:33:01.000Z",
   "createdAt": "2026-04-20T15:08:29.559Z",
   "id": "wCjeF0Xd7vUXZq7c",
   "name": "[CF] 12 - Booking Processor (Cal.com + Supabase)",
@@ -273,7 +273,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const e = $input.first().json;\nconst msgs = {\n  missing_slot:       '⚠️ No pude identificar el horario seleccionado. Intenta nuevamente.',\n  missing_patient:    '⚠️ Falta seleccionar el paciente. Escribe *hola* para reiniciar.',\n  missing_service:    '⚠️ Falta seleccionar el servicio. Escribe *hola* para reiniciar.',\n  missing_event_type: '⚠️ Esta clínica no tiene configurada su agenda. Contáctanos.',\n  calcom_failed:      '⚠️ No pude reservar ese horario; es posible que se acabe de ocupar.\\n\\nEscribe *agendar* para ver horarios actualizados o *hola* para volver al menú.'\n};\nreturn [{ json: { ...e, _outbound: { type:'text', body: msgs[e._booking_error] ?? '⚠️ Error desconocido. Escribe *hola* para reiniciar.' } } }];"
+        "jsCode": "const e = $input.first().json;\nconst msgs = {\n  missing_slot:       '⚠️ No pude identificar el horario seleccionado. Intenta nuevamente.',\n  missing_patient:    '⚠️ Falta seleccionar el paciente. Escribe *hola* para reiniciar.',\n  missing_service:    '⚠️ Falta seleccionar el servicio. Escribe *hola* para reiniciar.',\n  missing_event_type: '⚠️ Esta clínica no tiene configurada su agenda. Contáctanos.',\n  calcom_failed:      '⚠️ Ese horario ya no está disponible en la agenda del médico (es posible que se acabe de ocupar).\\n\\n'\n                    + 'Responde *horarios* para ver los horarios actualizados o *menú* para volver al inicio.'\n};\nreturn [{ json: { ...e, _outbound: { type:'text', body: msgs[e._booking_error] ?? '⚠️ Error desconocido. Escribe *hola* para reiniciar.' } } }];"
       },
       "id": "2b4917f9-81d2-4d24-a971-93e71c60d0a1",
       "name": "Build Error Booking",
@@ -569,9 +569,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "198ef432-23df-4aa4-9eb3-9e09f12b34b0",
-  "activeVersionId": "198ef432-23df-4aa4-9eb3-9e09f12b34b0",
-  "versionCounter": 46,
+  "versionId": "423164cb-9ba4-4507-a95e-a24059872cf3",
+  "activeVersionId": "423164cb-9ba4-4507-a95e-a24059872cf3",
+  "versionCounter": 49,
   "triggerCount": 0,
   "tags": [
     {
