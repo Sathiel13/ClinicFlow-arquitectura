@@ -541,16 +541,17 @@
       "rl": {
         "ClinicFlow-Pruebas-Demos|{{REDACTED:PHONE}}@s.whatsapp.net": {
           "ts": [
-            1796352409046
+            1796405060586,
+            1796405067711
           ],
           "texts": [
             {
-              "t": 1796352409046,
-              "v": "👀👀"
+              "t": 1796405004853,
+              "v": "cancelar cita"
             }
           ],
           "mutedUntil": 0,
-          "last": 1796352409046
+          "last": 1796405067711
         }
       }
     }
@@ -558,7 +559,7 @@
   "meta": null,
   "versionId": "efe0a51e-7f54-47d6-8331-c7021604fd0c",
   "activeVersionId": "efe0a51e-7f54-47d6-8331-c7021604fd0c",
-  "versionCounter": 161,
+  "versionCounter": 182,
   "triggerCount": 1,
   "tags": [
     {
