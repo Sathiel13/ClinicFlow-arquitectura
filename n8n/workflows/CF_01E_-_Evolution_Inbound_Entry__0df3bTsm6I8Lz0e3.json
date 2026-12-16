@@ -541,17 +541,21 @@
       "rl": {
         "ClinicFlow-Pruebas-Demos|{{REDACTED:PHONE}}@s.whatsapp.net": {
           "ts": [
-            1796405060586,
-            1796405067711
+            1797380152074,
+            1797380197386
           ],
           "texts": [
             {
-              "t": 1796405004853,
-              "v": "cancelar cita"
+              "t": 1797380121334,
+              "v": "me duele el pecho que puedo hacer?"
+            },
+            {
+              "t": 1797380152074,
+              "v": "que me puedo tomar?"
             }
           ],
           "mutedUntil": 0,
-          "last": 1796405067711
+          "last": 1797380197386
         }
       }
     }
@@ -559,7 +563,7 @@
   "meta": null,
   "versionId": "efe0a51e-7f54-47d6-8331-c7021604fd0c",
   "activeVersionId": "efe0a51e-7f54-47d6-8331-c7021604fd0c",
-  "versionCounter": 182,
+  "versionCounter": 196,
   "triggerCount": 1,
   "tags": [
     {
