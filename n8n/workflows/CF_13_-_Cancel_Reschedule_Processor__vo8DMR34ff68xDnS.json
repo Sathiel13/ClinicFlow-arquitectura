@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T01:32:56.000Z",
+  "updatedAt": "2026-12-27T01:14:11.000Z",
   "createdAt": "2026-04-20T15:09:32.549Z",
   "id": "vo8DMR34ff68xDnS",
   "name": "[CF] 13 - Cancel / Reschedule Processor",
@@ -88,11 +88,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Accept",
@@ -216,11 +216,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -299,11 +299,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -392,11 +392,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Accept",
@@ -454,11 +454,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -590,11 +590,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -636,7 +636,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:GROQ_API_KEY}} "
+              "value": "=Bearer {{ $env.CF_GROQ_API_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -699,7 +699,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:GROQ_API_KEY}} "
+              "value": "=Bearer {{ $env.CF_GROQ_API_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -1065,9 +1065,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "fd5c5e45-c68f-4e5e-bfc1-765e102f8050",
-  "activeVersionId": "fd5c5e45-c68f-4e5e-bfc1-765e102f8050",
-  "versionCounter": 61,
+  "versionId": "8736086f-7b53-4ed7-8c52-8d04670a40b8",
+  "activeVersionId": "8736086f-7b53-4ed7-8c52-8d04670a40b8",
+  "versionCounter": 63,
   "triggerCount": 0,
   "tags": [
     {
@@ -1085,20 +1085,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.710Z",
-      "createdAt": "2026-10-29T05:33:29.710Z",
+      "updatedAt": "2026-12-27T01:12:32.421Z",
+      "createdAt": "2026-12-27T01:12:32.421Z",
       "role": "workflow:owner",
       "workflowId": "vo8DMR34ff68xDnS",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

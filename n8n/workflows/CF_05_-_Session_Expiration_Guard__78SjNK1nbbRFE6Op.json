@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-24T18:23:01.000Z",
+  "updatedAt": "2026-12-27T01:13:33.000Z",
   "createdAt": "2026-04-20T14:35:51.963Z",
   "id": "78SjNK1nbbRFE6Op",
   "name": "[CF] 05 - Session Expiration Guard",
@@ -84,11 +84,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -304,9 +304,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "d0acc2da-cc53-4fdd-8eb8-679bc3ff1f86",
-  "activeVersionId": "d0acc2da-cc53-4fdd-8eb8-679bc3ff1f86",
-  "versionCounter": 49,
+  "versionId": "c0e15ecb-b153-45a5-93d3-c3412afd0f85",
+  "activeVersionId": "c0e15ecb-b153-45a5-93d3-c3412afd0f85",
+  "versionCounter": 51,
   "triggerCount": 0,
   "tags": [
     {
@@ -324,20 +324,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.602Z",
-      "createdAt": "2026-10-29T05:33:29.602Z",
+      "updatedAt": "2026-12-27T01:12:32.331Z",
+      "createdAt": "2026-12-27T01:12:32.331Z",
       "role": "workflow:owner",
       "workflowId": "78SjNK1nbbRFE6Op",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

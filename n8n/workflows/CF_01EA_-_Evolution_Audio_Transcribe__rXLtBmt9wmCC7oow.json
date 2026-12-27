@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-24T18:23:37.000Z",
+  "updatedAt": "2026-12-27T01:14:03.000Z",
   "createdAt": "2026-04-20T14:30:27.074Z",
   "id": "rXLtBmt9wmCC7oow",
   "name": "[CF] 01EA - Evolution Audio Transcribe",
@@ -119,7 +119,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:GROQ_API_KEY}}"
+              "value": "=Bearer {{ $env.CF_GROQ_API_KEY }}"
             }
           ]
         },
@@ -175,7 +175,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:GROQ_API_KEY}}"
+              "value": "=Bearer {{ $env.CF_GROQ_API_KEY }}"
             }
           ]
         },
@@ -309,7 +309,7 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_EVO_API_KEY}}"
+              "value": "={{ $env.CF_EVO_API_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -499,9 +499,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "d50400c1-32ea-4364-b9c8-838878e13e23",
-  "activeVersionId": "d50400c1-32ea-4364-b9c8-838878e13e23",
-  "versionCounter": 36,
+  "versionId": "aea144e1-7713-4ad3-b9b1-004140205827",
+  "activeVersionId": "aea144e1-7713-4ad3-b9b1-004140205827",
+  "versionCounter": 38,
   "triggerCount": 0,
   "tags": [
     {
@@ -531,20 +531,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.685Z",
-      "createdAt": "2026-10-29T05:33:29.685Z",
+      "updatedAt": "2026-12-27T01:12:32.404Z",
+      "createdAt": "2026-12-27T01:12:32.404Z",
       "role": "workflow:owner",
       "workflowId": "rXLtBmt9wmCC7oow",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

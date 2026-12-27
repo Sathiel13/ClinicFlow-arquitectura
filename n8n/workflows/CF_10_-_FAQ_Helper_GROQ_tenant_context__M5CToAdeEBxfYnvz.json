@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-24T18:27:32.000Z",
+  "updatedAt": "2026-12-27T01:13:49.000Z",
   "createdAt": "2026-04-20T15:12:16.136Z",
   "id": "M5CToAdeEBxfYnvz",
   "name": "[CF] 10 - FAQ Helper (GROQ + tenant context)",
@@ -42,7 +42,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:GROQ_API_KEY}}"
+              "value": "=Bearer {{ $env.CF_GROQ_API_KEY }}"
             }
           ]
         },
@@ -267,9 +267,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "a227731e-0b68-4227-b95c-e26fa4d3280b",
-  "activeVersionId": "a227731e-0b68-4227-b95c-e26fa4d3280b",
-  "versionCounter": 41,
+  "versionId": "1a7b1c41-3a46-4b9d-90bd-d508591d1a1f",
+  "activeVersionId": "1a7b1c41-3a46-4b9d-90bd-d508591d1a1f",
+  "versionCounter": 43,
   "triggerCount": 0,
   "tags": [
     {
@@ -293,20 +293,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.649Z",
-      "createdAt": "2026-10-29T05:33:29.649Z",
+      "updatedAt": "2026-12-27T01:12:32.369Z",
+      "createdAt": "2026-12-27T01:12:32.369Z",
       "role": "workflow:owner",
       "workflowId": "M5CToAdeEBxfYnvz",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

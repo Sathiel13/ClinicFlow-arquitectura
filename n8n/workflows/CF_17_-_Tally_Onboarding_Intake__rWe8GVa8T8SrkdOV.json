@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-29T05:37:48.000Z",
+  "updatedAt": "2026-12-27T01:14:00.000Z",
   "createdAt": "2026-04-21T21:08:11.371Z",
   "id": "rWe8GVa8T8SrkdOV",
   "name": "[CF] 17 - Tally Onboarding Intake",
@@ -47,11 +47,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -108,11 +108,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -169,11 +169,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -243,11 +243,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -482,9 +482,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "0223a658-a144-469f-a024-4b9649849e1f",
-  "activeVersionId": "0223a658-a144-469f-a024-4b9649849e1f",
-  "versionCounter": 34,
+  "versionId": "2d8ce21a-fbac-4875-bbe5-3dbebb5687f5",
+  "activeVersionId": "2d8ce21a-fbac-4875-bbe5-3dbebb5687f5",
+  "versionCounter": 36,
   "triggerCount": 1,
   "tags": [
     {
@@ -502,20 +502,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.678Z",
-      "createdAt": "2026-10-29T05:33:29.678Z",
+      "updatedAt": "2026-12-27T01:12:32.399Z",
+      "createdAt": "2026-12-27T01:12:32.399Z",
       "role": "workflow:owner",
       "workflowId": "rWe8GVa8T8SrkdOV",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

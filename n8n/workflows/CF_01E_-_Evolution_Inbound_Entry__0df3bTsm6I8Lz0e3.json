@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-02T16:37:34.000Z",
+  "updatedAt": "2026-12-27T01:13:25.000Z",
   "createdAt": "2026-04-20T14:29:05.610Z",
   "id": "0df3bTsm6I8Lz0e3",
   "name": "[CF] 01E - Evolution Inbound Entry",
@@ -126,11 +126,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -535,35 +535,34 @@
   "staticData": {
     "global": {
       "messageDedup": {
-        "ClinicFlow-Pruebas-Demos|{{REDACTED:PHONE}}@s.whatsapp.net|AC80B13730DD0EE7F324A2A3F38B2F3E": 1776715615443,
-        "ClinicFlow-Pruebas-Demos|{{REDACTED:PHONE}}@s.whatsapp.net|ACBE357605232850F6C21909AA66F9A6": 1776715637945
+        "{{REDACTED:CF_EVO_INSTANCE}}|{{REDACTED:PHONE}}@s.whatsapp.net|AC80B13730DD0EE7F324A2A3F38B2F3E": 1776715615443,
+        "{{REDACTED:CF_EVO_INSTANCE}}|{{REDACTED:PHONE}}@s.whatsapp.net|ACBE357605232850F6C21909AA66F9A6": 1776715637945
       },
       "rl": {
-        "ClinicFlow-Pruebas-Demos|{{REDACTED:PHONE}}@s.whatsapp.net": {
+        "{{REDACTED:CF_EVO_INSTANCE}}|{{REDACTED:PHONE}}@s.whatsapp.net": {
           "ts": [
-            1797380152074,
-            1797380197386
+            1798334674424,
+            1798334680242,
+            1798334685196,
+            1798334690433,
+            1798334696523
           ],
           "texts": [
             {
-              "t": 1797380121334,
-              "v": "me duele el pecho que puedo hacer?"
-            },
-            {
-              "t": 1797380152074,
-              "v": "que me puedo tomar?"
+              "t": 1798334634538,
+              "v": "hola"
             }
           ],
           "mutedUntil": 0,
-          "last": 1797380197386
+          "last": 1798334696523
         }
       }
     }
   },
   "meta": null,
-  "versionId": "efe0a51e-7f54-47d6-8331-c7021604fd0c",
-  "activeVersionId": "efe0a51e-7f54-47d6-8331-c7021604fd0c",
-  "versionCounter": 196,
+  "versionId": "57f338f4-7ad3-42c2-811f-3b393a225d07",
+  "activeVersionId": "57f338f4-7ad3-42c2-811f-3b393a225d07",
+  "versionCounter": 205,
   "triggerCount": 1,
   "tags": [
     {
@@ -587,20 +586,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.575Z",
-      "createdAt": "2026-10-29T05:33:29.575Z",
+      "updatedAt": "2026-12-27T01:12:32.308Z",
+      "createdAt": "2026-12-27T01:12:32.308Z",
       "role": "workflow:owner",
       "workflowId": "0df3bTsm6I8Lz0e3",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

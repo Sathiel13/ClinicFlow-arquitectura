@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-24T18:23:27.000Z",
+  "updatedAt": "2026-12-27T01:13:52.000Z",
   "createdAt": "2026-04-21T21:03:56.836Z",
   "id": "UBvE1gzVINp72g4l",
   "name": "[CF] 15 - Reminder System",
@@ -75,11 +75,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Accept",
@@ -140,11 +140,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Accept",
@@ -235,7 +235,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:GROQ_API_KEY}}"
+              "value": "=Bearer {{ $env.CF_GROQ_API_KEY }}"
             }
           ]
         },
@@ -328,11 +328,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -377,11 +377,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -467,11 +467,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Accept",
@@ -538,11 +538,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Accept",
@@ -609,11 +609,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Accept",
@@ -1102,9 +1102,9 @@
     }
   },
   "meta": null,
-  "versionId": "d6eef625-6d2a-47e5-bdfa-c12ece461a62",
-  "activeVersionId": "d6eef625-6d2a-47e5-bdfa-c12ece461a62",
-  "versionCounter": 46,
+  "versionId": "549a3ee2-cf88-4d1c-8d2f-9701e297816c",
+  "activeVersionId": "549a3ee2-cf88-4d1c-8d2f-9701e297816c",
+  "versionCounter": 48,
   "triggerCount": 1,
   "tags": [
     {
@@ -1128,20 +1128,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.657Z",
-      "createdAt": "2026-10-29T05:33:29.657Z",
+      "updatedAt": "2026-12-27T01:12:32.377Z",
+      "createdAt": "2026-12-27T01:12:32.377Z",
       "role": "workflow:owner",
       "workflowId": "UBvE1gzVINp72g4l",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

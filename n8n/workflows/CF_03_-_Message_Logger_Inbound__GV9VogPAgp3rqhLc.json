@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-29T05:37:03.000Z",
+  "updatedAt": "2026-12-27T01:13:44.000Z",
   "createdAt": "2026-04-20T14:34:30.545Z",
   "id": "GV9VogPAgp3rqhLc",
   "name": "[CF] 03 - Message Logger Inbound",
@@ -42,11 +42,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -168,9 +168,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "625b8cee-39df-414a-9786-5f39c8df335b",
-  "activeVersionId": "625b8cee-39df-414a-9786-5f39c8df335b",
-  "versionCounter": 33,
+  "versionId": "258e7619-43a3-4c02-abe7-9a3d67787440",
+  "activeVersionId": "258e7619-43a3-4c02-abe7-9a3d67787440",
+  "versionCounter": 35,
   "triggerCount": 0,
   "tags": [
     {
@@ -188,20 +188,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.633Z",
-      "createdAt": "2026-10-29T05:33:29.633Z",
+      "updatedAt": "2026-12-27T01:12:32.359Z",
+      "createdAt": "2026-12-27T01:12:32.359Z",
       "role": "workflow:owner",
       "workflowId": "GV9VogPAgp3rqhLc",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

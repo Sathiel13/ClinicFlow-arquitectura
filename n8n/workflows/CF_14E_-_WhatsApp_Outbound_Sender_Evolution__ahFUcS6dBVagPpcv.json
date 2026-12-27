@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-24T18:23:32.000Z",
+  "updatedAt": "2026-12-27T01:13:55.000Z",
   "createdAt": "2026-04-20T14:36:56.660Z",
   "id": "ahFUcS6dBVagPpcv",
   "name": "[CF] 14E - WhatsApp Outbound Sender (Evolution)",
@@ -73,7 +73,7 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "{{REDACTED:CF_EVO_API_KEY}}"
+              "value": "={{ $env.CF_EVO_API_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -107,11 +107,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -374,9 +374,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "776767a8-2d60-489a-874f-fd32a44b6d37",
-  "activeVersionId": "776767a8-2d60-489a-874f-fd32a44b6d37",
-  "versionCounter": 55,
+  "versionId": "ec5aba7a-7572-463c-af19-f49813382d9b",
+  "activeVersionId": "ec5aba7a-7572-463c-af19-f49813382d9b",
+  "versionCounter": 57,
   "triggerCount": 0,
   "tags": [
     {
@@ -400,20 +400,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.664Z",
-      "createdAt": "2026-10-29T05:33:29.664Z",
+      "updatedAt": "2026-12-27T01:12:32.388Z",
+      "createdAt": "2026-12-27T01:12:32.388Z",
       "role": "workflow:owner",
       "workflowId": "ahFUcS6dBVagPpcv",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],

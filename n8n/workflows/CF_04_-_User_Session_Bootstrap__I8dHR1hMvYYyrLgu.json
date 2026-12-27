@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T22:06:00.000Z",
+  "updatedAt": "2026-12-27T01:13:46.000Z",
   "createdAt": "2026-04-20T14:35:16.694Z",
   "id": "I8dHR1hMvYYyrLgu",
   "name": "[CF] 04 - User & Session Bootstrap",
@@ -38,11 +38,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -119,11 +119,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -220,11 +220,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -281,11 +281,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "={{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Authorization",
-              "value": "=Bearer {{REDACTED:CF_SUPABASE_SERVICE_KEY}}"
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -480,9 +480,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "b392840c-6249-42f8-85e4-1482e326d1bd",
-  "activeVersionId": "b392840c-6249-42f8-85e4-1482e326d1bd",
-  "versionCounter": 45,
+  "versionId": "428230a1-c458-4b16-9bca-03a5adcb75ca",
+  "activeVersionId": "428230a1-c458-4b16-9bca-03a5adcb75ca",
+  "versionCounter": 47,
   "triggerCount": 0,
   "tags": [
     {
@@ -500,20 +500,20 @@
   ],
   "shared": [
     {
-      "updatedAt": "2026-10-29T05:33:29.640Z",
-      "createdAt": "2026-10-29T05:33:29.640Z",
+      "updatedAt": "2026-12-27T01:12:32.364Z",
+      "createdAt": "2026-12-27T01:12:32.364Z",
       "role": "workflow:owner",
       "workflowId": "I8dHR1hMvYYyrLgu",
-      "projectId": "SfqR12T2BMbfrPEN",
+      "projectId": "mFLNAAO0EOcpS2J0",
       "project": {
-        "updatedAt": "2026-03-13T22:41:45.998Z",
-        "createdAt": "2026-03-11T20:09:40.903Z",
-        "id": "SfqR12T2BMbfrPEN",
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
         "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
-        "creatorId": "bf28c1aa-92be-4197-95fb-d4c97a9b1a0c"
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
       }
     }
   ],
