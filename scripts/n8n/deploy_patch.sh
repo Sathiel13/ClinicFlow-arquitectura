@@ -10,7 +10,7 @@
 set -euo pipefail
 
 PATCH="${1:?Falta el script de parches, p. ej. scripts/n8n/fix_week11.py}"
-HOST="${CF_SERVER:-deploy@89.167.5.55}"
+HOST="${CF_SERVER:-deploy@62.83.235.70}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 

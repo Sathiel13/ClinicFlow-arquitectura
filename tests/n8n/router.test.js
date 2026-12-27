@@ -29,7 +29,7 @@ for (let h = 9; h < 13; h++) for (const m of [0, 30]) allSlots.push(at(SAT, h, m
 const slots = [allSlots[0], allSlots[1], allSlots[4], allSlots[8]]; // los "mostrados": vie 16:00, 16:30, 18:00, sáb 9:00
 const appt = { id: 'a1', start_at: allSlots[4].start, patient_name: 'Juan Ramos' };
 const base = (text, step = 'idle', pending = {}, extra = {}) => ({
-  tenant: { name: 'Clínica Pruebas', timezone: tz, settings: { is_bot_enabled: extra.botOff ? false : true, phone_contact: '33 1234 5678' } },
+  tenant: { name: 'Clínica Pruebas', timezone: tz, settings: { is_bot_enabled: extra.botOff ? false : true, phone_contact: '33 1234 5678', pharmacy_hours: extra.noPharmacy ? null : 'lunes a domingo de 8:00 a.m. a 8:00 p.m.', medications_url: extra.medUrl ?? null } },
   user: { wa_number: '521', user_id: 'u1', wa_name: 'Juan Ramos', email_asked_at: extra.newUser ? null : '2026-11-01T00:00:00Z', email: extra.email ?? null },
   session: { session_id: 's1', current_step: step, pending_context: pending, active_service_id: 'svc', active_patient_id: 'pat' },
   patient: { active_patient_id: 'pat' },
@@ -72,11 +72,21 @@ const cases = [
   ['"agendar" en la lista de horarios → consulta de nuevo', base('agendar', 'awaiting_slot_selection', { available_slots: slots, all_slots: allSlots }), r => r._route === 'availability' && !r._slot_selection_invalid],
   ['"horarios" tras un error → consulta de nuevo', base('horarios', 'awaiting_slot_selection', { available_slots: slots }), r => r._route === 'availability' && !r._slot_selection_invalid],
   ['texto sin sentido en la lista sigue marcando inválido', base('blablabla', 'awaiting_slot_selection', { available_slots: slots, all_slots: allSlots }), r => r._route === 'availability' && r._slot_selection_invalid === true],
+  // ── Medicamentos y farmacia (fix_farmacia.py) ──
+  ['"¿tienen paracetamol?" → farmacia (sin página aún)', base('¿tienen paracetamol?'), r => r._route === 'direct_reply' && /farmacia/.test(r._outbound.body) && /33 1234 5678/.test(r._outbound.body) && /8:00 a\.m\./.test(r._outbound.body)],
+  ['"precio del omeprazol" con página → link', base('cuál es el precio del omeprazol', 'idle', {}, { medUrl: 'https://farmacia.ejemplo.mx' }), r => r._route === 'direct_reply' && /https:\/\/farmacia\.ejemplo\.mx/.test(r._outbound.body)],
+  ['"¿qué medicina le doy a mi hijo?" → no recomienda', base('¿qué medicina le doy a mi hijo para la tos?'), r => r._route === 'direct_reply' && /no puedo recomendarte/.test(r._outbound.body)],
+  ['"consulta de medicina general" NO es farmacia', base('quiero consulta de medicina general'), r => r._route !== 'direct_reply'],
+  ['clínica sin farmacia configurada sigue normal', base('¿tienen paracetamol?', 'idle', {}, { noPharmacy: true }), r => r._route !== 'direct_reply' || !/farmacia/.test(r._outbound.body)],
   ['emergencia', base('no puedo respirar y me duele el pecho'), r => r._route === 'direct_reply' && /911/.test(r._outbound.body)],
   ['emergencia con bot pausado', base('mi hijo tuvo una convulsión', 'idle', {}, { botOff: true }), r => r._route === 'direct_reply' && /911/.test(r._outbound.body)],
   ['pregunta sobre urgencias NO es emergencia', base('¿atienden emergencias?'), r => r._route !== 'direct_reply'],
   ['hablar con recepción', base('quiero hablar con una persona'), r => r._route === 'direct_reply' && r._session_update.current_step === 'human_handoff' && r._session_update.pending_context.hold_until],
   ['handoff: silencio', base('gracias, espero', 'human_handoff', { hold_until: new Date(Date.now() + 3e6).toISOString() }), r => r._route === 'bot_disabled'],
+  ['handoff: "Buenas noches" sigue en pausa', base('Buenas noches', 'human_handoff', { hold_until: new Date(Date.now() + 3e6).toISOString() }), r => r._route === 'bot_disabled'],
+  ['handoff: "hola" sigue en pausa', base('hola', 'human_handoff', { hold_until: new Date(Date.now() + 3e6).toISOString() }), r => r._route === 'bot_disabled'],
+  ['handoff: emergencia sí responde', base('mi papá no puede respirar', 'human_handoff', { hold_until: new Date(Date.now() + 3e6).toISOString() }), r => r._route === 'direct_reply' && /911/.test(r._outbound.body)],
+  ['handoff vencido: "hola" vuelve al menú', base('hola', 'human_handoff', { hold_until: new Date(Date.now() - 6e4).toISOString() }), r => r._route === 'welcome_menu'],
   ['handoff: menú reactiva', base('menu', 'human_handoff', { hold_until: new Date(Date.now() + 3e6).toISOString() }), r => r._route === 'welcome_menu'],
   ['slot por número', base('3', 'awaiting_slot_selection', { available_slots: slots }), r => r._route === 'booking' && r._selected_slot.start === slots[2].start],
   ['slot en texto libre pide confirmar', base('el viernes a las 6 de la tarde', 'awaiting_slot_selection', { available_slots: slots }), r => r._route === 'direct_reply' && r._session_update.current_step === 'confirm_slot' && r._session_update.pending_context.slot_to_confirm.start === slots[2].start && /Confirmas/.test(r._outbound.body)],

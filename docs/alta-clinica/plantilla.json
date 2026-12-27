@@ -1,0 +1,45 @@
+{
+  "nombre": "Consultorio Médico Ejemplo",
+  "slug": "ejemplo",
+  "instancia_whatsapp": "CF-Ejemplo",
+  "zona_horaria": "America/Mexico_City",
+
+  "telefono_recepcion": "492 123 4567",
+  "direccion": "Av. Hidalgo 123, Centro, Zacatecas",
+  "google_maps": "https://maps.app.goo.gl/xxxxxxxx",
+  "correo_avisos": "citas@consultorioejemplo.com",
+
+  "bienvenida": "👋 ¡Hola! Bienvenido/a a *Consultorio Médico Ejemplo*. Soy el asistente virtual y te ayudo a agendar, cancelar o reagendar tu cita.",
+  "acerca_de": "Consultorio de medicina general y pediatría con 15 años de experiencia.",
+  "politica_cancelacion": "Puedes cancelar o reagendar sin costo hasta 3 horas antes escribiendo *cancelar* o *reagendar*.",
+  "prompt_asistente": null,
+  "aviso_privacidad": null,
+  "anticipacion_minima_min": 60,
+  "horario_farmacia": "lunes a domingo de 8:00 a.m. a 8:00 p.m.",
+  "pagina_medicamentos": null,
+
+  "horario_general": { "mon": ["09:00-14:00", "16:00-20:00"], "tue": ["09:00-14:00", "16:00-20:00"], "wed": ["09:00-14:00", "16:00-20:00"],
+                       "thu": ["09:00-14:00", "16:00-20:00"], "fri": ["09:00-14:00", "16:00-20:00"], "sat": ["09:00-13:00"] },
+
+  "preguntas_frecuentes": [
+    { "q": "¿Qué formas de pago aceptan?", "a": "Efectivo, tarjeta y transferencia." },
+    { "q": "¿Tienen estacionamiento?", "a": "Sí, estacionamiento gratuito para pacientes." },
+    { "q": "¿Atienden urgencias?", "a": "No. Si es una emergencia, llama al 911 o acude al hospital más cercano." }
+  ],
+
+  "medicos": [
+    { "clave": "ana", "nombre": "Dra. Ana Torres", "especialidad": "Medicina general",
+      "horario": { "mon": ["09:00-14:00"], "tue": ["09:00-14:00"], "wed": ["09:00-14:00"], "thu": ["09:00-14:00"], "fri": ["09:00-14:00"] } },
+    { "clave": "luis", "nombre": "Dr. Luis Méndez", "especialidad": "Pediatría",
+      "horario": { "mon": ["16:00-20:00"], "tue": ["16:00-20:00"], "wed": ["16:00-20:00"], "thu": ["16:00-20:00"], "fri": ["16:00-20:00"], "sat": ["09:00-13:00"] } }
+  ],
+
+  "servicios": [
+    { "nombre": "Consulta de medicina general", "descripcion": "Valoración médica general para adultos y niños.",
+      "duracion_min": 30, "precio": 500, "categoria": "Medicina general", "medicos": ["ana", "luis"] },
+    { "nombre": "Consulta pediátrica", "descripcion": "Consulta para bebés, niños y adolescentes.",
+      "duracion_min": 30, "precio": 600, "categoria": "Pediatría", "medicos": ["luis"] }
+  ],
+
+  "administradores": ["5214921234567"]
+}
