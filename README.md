@@ -13,7 +13,7 @@ Plataforma multi-tenant de agendamiento de citas por WhatsApp: **n8n** (orquesta
 | `supabase/seeds/` | `clinica_pruebas.sql`: clínica de pruebas con dos médicos (sin datos reales) |
 | `supabase/*.sql` | Consultas de inspección del esquema |
 | `scripts/calcom/` | Utilidades de Cal.com (leen `CF_CALCOM_API_KEY` del entorno); `setup_clinica_pruebas.js` crea la clínica de pruebas |
-| `scripts/n8n/` | Parches de workflows (`fix_week10.py`, `fix_groq_models.py`, `fix_lid_routing.py`, `fix_cf15_loop.py`, `fix_week11.py`, `fix_preferencias_horario.py`, `fix_correo_gracias.py`, `fix_confirmaciones.py`, `fix_reagendar_medico.py`), `deploy_patch.sh` (aplica un parche en el servidor) y `sanitize_workflows.py` (limpia secretos antes de subir a git) |
+| `scripts/n8n/` | Parches de workflows (`fix_week10.py`, `fix_groq_models.py`, `fix_lid_routing.py`, `fix_cf15_loop.py`, `fix_week11.py`, `fix_preferencias_horario.py`, `fix_correo_gracias.py`, `fix_confirmaciones.py`, `fix_reagendar_medico.py`, `fix_dia_semana_siguiente.py`), `restore_workflows.py` (prepara los workflows del repo para un n8n nuevo: las llaves se leen del `.env` con `$env`), `deploy_patch.sh` (aplica un parche en el servidor) y `sanitize_workflows.py` (limpia secretos antes de subir a git) |
 | `tests/n8n/` | 95 pruebas offline del código de los nodos (71 del router, 24 de los demás) |
 | `landing/` | Landing pública de métricas en vivo (solo agregados). Lee `public_metrics()` de Supabase con la anon key (`landing/config.js`); se publica en GitHub Pages con `.github/workflows/landing-pages.yml` |
 | `docs/` | Revisión funcional de noviembre y planes de prueba con WhatsApp real (semanas 10 y 11) |
@@ -48,7 +48,7 @@ Si el parche ya está aplicado no escribe nada; para probar la versión en produ
 
 ## Desplegar en un VPS
 
-Servidor actual: VPS en Hetzner con Caddy 2.10, n8n 2.11.3, Evolution API v2.3.7 y PostgreSQL 16.
+Servidor actual: VPS 500 G12.5 en Netcup (Manassas, EE. UU.) con Caddy 2.10, n8n 2.11.3, Evolution API v2.3.7 y PostgreSQL 16.
 
 ```bash
 sudo install -d -o $USER /opt/clinicflow && cd /opt/clinicflow
