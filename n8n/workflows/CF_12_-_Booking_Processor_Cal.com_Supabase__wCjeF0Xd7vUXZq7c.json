@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T01:14:13.000Z",
+  "updatedAt": "2026-12-27T01:29:51.000Z",
   "createdAt": "2026-04-20T15:08:29.559Z",
   "id": "wCjeF0Xd7vUXZq7c",
   "name": "[CF] 12 - Booking Processor (Cal.com + Supabase)",
@@ -74,7 +74,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{$env.CF_CALCOM_API_KEY}}"
+              "value": "=Bearer {{ $json.tenant?.settings?.calcom_api_key || $env.CF_CALCOM_API_KEY }}"
             },
             {
               "name": "cal-api-version",
@@ -89,7 +89,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify(\n  $json._is_reschedule\n    ? {\n        start: $json._slot_start,\n        reschedulingReason: 'User requested reschedule via WhatsApp'\n      }\n    : {\n        eventTypeId: parseInt($json._event_type_id),\n        start: $json._slot_start,\n        attendee: {\n          name: `${$json._patient_name ?? $json.user.wa_name ?? 'Paciente'} (${ $json._service_name ?? 'Servicio' })`,\n          email: (\n            $json._patient_email ??\n            'cristiansathiel@gmail.com'\n          ),\n          timeZone: $json.tenant.timezone ?? 'America/Mexico_City',\n          language: 'es'\n        },\n        metadata: {\n          tenant_id: $json.tenant.tenant_id,\n          patient_id: $json._patient_id,\n          service_id: $json._service_id,\n          service_name: $json._service_name ?? null,\n          provider_id: $json._provider_id ?? null,\n          provider_name: $json._provider_name ?? null,\n          wa_number: $json.user.wa_number\n        }\n      }\n) }}",
+        "body": "={{ JSON.stringify(\n  $json._is_reschedule\n    ? {\n        start: $json._slot_start,\n        reschedulingReason: 'User requested reschedule via WhatsApp'\n      }\n    : {\n        eventTypeId: parseInt($json._event_type_id),\n        start: $json._slot_start,\n        attendee: {\n          name: `${$json._patient_name ?? $json.user.wa_name ?? 'Paciente'} (${ $json._service_name ?? 'Servicio' })`,\n          email: (\n            $json._patient_email ??\n            $json.tenant?.settings?.booking_fallback_email ??\n            'cristiansathiel@gmail.com'\n          ),\n          timeZone: $json.tenant.timezone ?? 'America/Mexico_City',\n          language: 'es'\n        },\n        metadata: {\n          tenant_id: $json.tenant.tenant_id,\n          patient_id: $json._patient_id,\n          service_id: $json._service_id,\n          service_name: $json._service_name ?? null,\n          provider_id: $json._provider_id ?? null,\n          provider_name: $json._provider_name ?? null,\n          wa_number: $json.user.wa_number\n        }\n      }\n) }}",
         "options": {}
       },
       "id": "123b9abf-81af-400f-8534-9b042fde9e82",
@@ -569,9 +569,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "685f4a7b-a689-447e-a91c-51002a54cb5a",
-  "activeVersionId": "685f4a7b-a689-447e-a91c-51002a54cb5a",
-  "versionCounter": 51,
+  "versionId": "3cec3c06-1af2-4982-af9c-ded557b3c099",
+  "activeVersionId": "3cec3c06-1af2-4982-af9c-ded557b3c099",
+  "versionCounter": 56,
   "triggerCount": 0,
   "tags": [
     {

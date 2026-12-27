@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T01:14:11.000Z",
+  "updatedAt": "2026-12-27T01:29:45.000Z",
   "createdAt": "2026-04-20T15:09:32.549Z",
   "id": "vo8DMR34ff68xDnS",
   "name": "[CF] 13 - Cancel / Reschedule Processor",
@@ -169,7 +169,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{$env.CF_CALCOM_API_KEY}}"
+              "value": "=Bearer {{ $json.tenant?.settings?.calcom_api_key || $env.CF_CALCOM_API_KEY }}"
             },
             {
               "name": "cal-api-version",
@@ -1065,9 +1065,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "8736086f-7b53-4ed7-8c52-8d04670a40b8",
-  "activeVersionId": "8736086f-7b53-4ed7-8c52-8d04670a40b8",
-  "versionCounter": 63,
+  "versionId": "9460a89e-2914-4d98-805b-4e4adc5e8113",
+  "activeVersionId": "9460a89e-2914-4d98-805b-4e4adc5e8113",
+  "versionCounter": 68,
   "triggerCount": 0,
   "tags": [
     {

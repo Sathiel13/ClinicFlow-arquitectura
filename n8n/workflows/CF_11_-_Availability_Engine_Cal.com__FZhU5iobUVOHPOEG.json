@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T01:13:41.000Z",
+  "updatedAt": "2026-12-27T01:29:39.000Z",
   "createdAt": "2026-04-20T15:07:13.013Z",
   "id": "FZhU5iobUVOHPOEG",
   "name": "[CF] 11 - Availability Engine (Cal.com)",
@@ -93,7 +93,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{$env.CF_CALCOM_API_KEY}}"
+              "value": "=Bearer {{ $('Preparar ventana').item.json.tenant?.settings?.calcom_api_key || $env.CF_CALCOM_API_KEY }}"
             },
             {
               "name": "cal-api-version",
@@ -860,9 +860,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "0c746c0b-bc6c-4a31-9916-1482b35d460d",
-  "activeVersionId": "0c746c0b-bc6c-4a31-9916-1482b35d460d",
-  "versionCounter": 57,
+  "versionId": "ad2ae3f5-d328-40a5-bc42-af6b2445c72e",
+  "activeVersionId": "ad2ae3f5-d328-40a5-bc42-af6b2445c72e",
+  "versionCounter": 62,
   "triggerCount": 0,
   "tags": [
     {
