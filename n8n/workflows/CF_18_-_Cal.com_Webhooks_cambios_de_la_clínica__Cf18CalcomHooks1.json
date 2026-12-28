@@ -1,0 +1,533 @@
+{
+  "updatedAt": "2026-12-28T01:24:48.000Z",
+  "createdAt": "2026-12-28T01:24:45.895Z",
+  "id": "Cf18CalcomHooks1",
+  "name": "[CF] 18 - Cal.com Webhooks (cambios de la clínica)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "calcom/{{REDACTED:CF_CALCOM_WEBHOOK_TOKEN}}",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "453c99ce-efd4-40ec-bd18-b0786fe33fe7",
+      "name": "Webhook — Cal.com",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "a61f6733-396a-4fd2-91a2-c4fb9dedb766"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cal.com: { triggerEvent, createdAt, payload: { uid, startTime, endTime, rescheduleUid, cancellationReason, requestReschedule, ... } }\nconst b = $input.first().json.body ?? $input.first().json;\nconst ev = String(b.triggerEvent ?? '');\nconst p = b.payload ?? {};\nconst uid = p.uid ?? null;\nconst oldUid = p.rescheduleUid ?? p.fromReschedule ?? null;\nconst reason = String(p.cancellationReason ?? p.reschedulingReason ?? p.responses?.rescheduleReason?.value ?? '').trim();\nconst ok = ['BOOKING_CANCELLED', 'BOOKING_RESCHEDULED'].includes(ev) && /^[A-Za-z0-9_-]{6,64}$/.test(uid ?? '')\n  && (!oldUid || /^[A-Za-z0-9_-]{6,64}$/.test(oldUid));\nreturn [{ json: {\n  _ok: ok, _event: ev, _uid: uid, _old_uid: oldUid,\n  _uids: [uid, oldUid].filter(Boolean).join(','),\n  _start: p.startTime ?? null, _end: p.endTime ?? null, _old_start: p.rescheduleStartTime ?? null,\n  _reason: reason,\n  // El bot cancela con \"User requested cancellation\" y reagenda con \"User requested reschedule via WhatsApp\"\n  _by_bot: /via whatsapp|^user requested cancellation$/i.test(reason),\n  _request_reschedule: p.requestReschedule === true,\n} }];"
+      },
+      "id": "b980b7bc-d0ed-4136-a065-124d6b070dbf",
+      "name": "Normalizar evento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9fa17e4c-86ae-42d9-8598-3ea8e7cffc47",
+              "leftValue": "={{ $json._ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3cbf3bf4-c268-4df8-a68e-0bd70e935da8",
+      "name": "¿Cancelación o reprogramación?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 8
+      },
+      "id": "be760688-26d0-40b2-928c-0fadd11bfbac",
+      "name": "Esperar al bot (8 s)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        280
+      ],
+      "webhookId": "bc07b9dc-bce7-405b-80b8-189b4d7619f5"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sfybvsgworojwobdrnss.supabase.co/rest/v1/appointments?calendar_event_id=in.({{ $('Normalizar evento').first().json._uids }})&select=id,tenant_id,user_id,status,start_at,end_at,calendar_event_id,reminder_24h_sent,reminder_2h_sent,patients(full_name),services(name),providers(name),users(wa_number,wa_jid),tenants(name,timezone,evo_instance_name)",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "244a140e-2ee7-46b8-b4b9-e1a0ce2e94ce",
+      "name": "Supabase — GET cita",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        280
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $('Normalizar evento').first().json;\nconst rows = $input.all().map(i => i.json).flatMap(j => Array.isArray(j) ? j : (j?.id ? [j] : []));\nconst appt = rows.find(r => r.calendar_event_id === e._uid) ?? rows.find(r => r.calendar_event_id === e._old_uid) ?? null;\nconst skip = (why) => [{ json: { _act: false, _why: why, _event: e._event, _uid: e._uid } }];\nif (!appt) return skip('la cita no es de ClinicFlow');\n\nconst tz = appt.tenants?.timezone ?? 'America/Mexico_City';\nconst clinic = appt.tenants?.name ?? 'la clínica';\nconst fmt = (iso) => { const s = new Date(iso).toLocaleString('es-MX', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: true }); return s.charAt(0).toUpperCase() + s.slice(1); };\nconst doc = appt.providers?.name ? `\\n👨‍⚕️ ${appt.providers.name}` : '';\nconst svc = appt.services?.name ? `\\n🩺 ${appt.services.name}` : '';\nconst pat = appt.patients?.full_name ? `\\n👤 ${appt.patients.full_name}` : '';\nconst now = new Date().toISOString();\nlet patch = null, body = null, clearReminderSession = false;\n\nif (e._event === 'BOOKING_CANCELLED') {\n  if (appt.calendar_event_id !== e._uid) return skip('se canceló la reserva anterior de una reprogramación');\n  if (appt.status === 'cancelled') return skip('ya estaba cancelada');\n  patch = { status: 'cancelled', updated_at: now,\n    cancel_reason: e._by_bot ? 'Cancelado por paciente vía WhatsApp' : ('Cancelada por la clínica en Cal.com' + (e._reason ? `: ${e._reason}` : '')) };\n  clearReminderSession = true;\n  if (!e._by_bot) {\n    const motivo = e._reason && !/^user requested/i.test(e._reason) ? `\\n\\nMotivo: ${e._reason}` : '';\n    body = e._request_reschedule\n      ? `📅 *${clinic} necesita cambiar tu cita*\\n\\nTu cita del *${fmt(appt.start_at)}*${appt.providers?.name ? ` con *${appt.providers.name}*` : ''} ya no está disponible.${motivo}\\n\\nEscribe *agendar* y te muestro nuevos horarios. 🙏`\n      : `⚠️ *Tu cita fue cancelada por la clínica*\\n\\n📅 ${fmt(appt.start_at)}${doc}${svc}${pat}${motivo}\\n\\nSi quieres agendar una nueva cita, escribe *agendar*.`;\n  }\n} else {\n  if (!e._start) return skip('reprogramación sin fecha nueva');\n  const same = appt.calendar_event_id === e._uid && new Date(appt.start_at).getTime() === new Date(e._start).getTime();\n  const msTo = new Date(e._start).getTime() - Date.now();\n  patch = { start_at: e._start, end_at: e._end ?? appt.end_at, calendar_event_id: e._uid, status: 'reserved', updated_at: now,\n    // Recordatorios para la fecha nueva (solo si todavía no pasa su ventana)\n    ...(msTo > 24.5 * 3600e3 ? { reminder_24h_sent: false } : {}),\n    ...(msTo > 2.25 * 3600e3 ? { reminder_2h_sent: false } : {}) };\n  clearReminderSession = true;\n  if (!e._by_bot && !same) {\n    const antes = e._old_start ?? appt.start_at;\n    body = `🔄 *Tu cita fue reprogramada por la clínica*\\n\\nAntes: ~${fmt(antes)}~\\nAhora: *${fmt(e._start)}*${doc}${svc}${pat}\\n\\nSi el nuevo horario no te queda, escribe *reagendar* o *cancelar*.`;\n  }\n}\n\nconst to = appt.users?.wa_jid || appt.users?.wa_number || null;\nconst instance = appt.tenants?.evo_instance_name ?? null;\nreturn [{ json: {\n  _act: true, _event: e._event, _by_bot: e._by_bot,\n  _appt_id: appt.id, _user_id: appt.user_id, _tenant_id: appt.tenant_id, _user_wa: appt.users?.wa_number ?? null,\n  _patch: patch, _clear_session: clearReminderSession,\n  _notify: !!(body && to && instance), _to: to, _instance: instance, _body: body,\n} }];"
+      },
+      "id": "4c492004-50bb-4393-827b-8178f82c6f2b",
+      "name": "Decidir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "44d1d429-0359-4542-9030-501f1a85964d",
+              "leftValue": "={{ $json._act }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ed52f7d3-5fe7-4168-aa5e-8dfe71f0c769",
+      "name": "¿Es de ClinicFlow?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://sfybvsgworojwobdrnss.supabase.co/rest/v1/appointments?id=eq.{{ $('Decidir').first().json._appt_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($('Decidir').first().json._patch) }}"
+      },
+      "id": "a3be521b-df30-49b3-bf2a-cf2b65436642",
+      "name": "Supabase — Actualizar cita",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        260
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://sfybvsgworojwobdrnss.supabase.co/rest/v1/session_state?user_id=eq.{{ $('Decidir').first().json._clear_session ? $('Decidir').first().json._user_id : '00000000-0000-0000-0000-000000000000' }}&current_step=in.(reminder_reply,confirm_cancel)&pending_context->reminder_appt->>id=eq.{{ $('Decidir').first().json._appt_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ current_step: 'idle', pending_context: {}, updated_at: new Date().toISOString() }) }}"
+      },
+      "id": "c9d473de-fc20-425a-a68d-243e2fa17d1a",
+      "name": "Supabase — Quitar recordatorio pendiente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        260
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "87254737-99b0-40b7-a99c-660486b45e65",
+              "leftValue": "={{ $('Decidir').first().json._notify }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d4b95779-a004-4fd0-8aa0-33b149e71168",
+      "name": "¿Avisar al paciente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://clinicflow-evolution:8080/message/sendText/{{ $('Decidir').first().json._instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.CF_EVO_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ number: $('Decidir').first().json._to, text: $('Decidir').first().json._body }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "52fdc0e8-9b01-4b52-961b-84a9084be678",
+      "name": "Evolution — Avisar por WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        240
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://sfybvsgworojwobdrnss.supabase.co/rest/v1/message_log",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.CF_SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ tenant_id: $('Decidir').first().json._tenant_id, user_wa: $('Decidir').first().json._user_wa, direction: 'outbound', message_id: null, payload: { type: 'calcom_' + $('Decidir').first().json._event.toLowerCase(), body: $('Decidir').first().json._body, channel: 'evolution' } }) }}"
+      },
+      "id": "65d5c284-12b1-45be-ad46-a3dd3de9bf21",
+      "name": "Supabase — Log aviso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        240
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Webhook — Cal.com": {
+      "main": [
+        [
+          {
+            "node": "Normalizar evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar evento": {
+      "main": [
+        [
+          {
+            "node": "¿Cancelación o reprogramación?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar al bot (8 s)": {
+      "main": [
+        [
+          {
+            "node": "Supabase — GET cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — GET cita": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "¿Es de ClinicFlow?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — Actualizar cita": {
+      "main": [
+        [
+          {
+            "node": "Supabase — Quitar recordatorio pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — Quitar recordatorio pendiente": {
+      "main": [
+        [
+          {
+            "node": "¿Avisar al paciente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution — Avisar por WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Supabase — Log aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cancelación o reprogramación?": {
+      "main": [
+        [
+          {
+            "node": "Esperar al bot (8 s)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "¿Es de ClinicFlow?": {
+      "main": [
+        [
+          {
+            "node": "Supabase — Actualizar cita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "¿Avisar al paciente?": {
+      "main": [
+        [
+          {
+            "node": "Evolution — Avisar por WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "versionId": "d09b6a15-953f-4d6f-a81a-9261423414ea",
+  "activeVersionId": "d09b6a15-953f-4d6f-a81a-9261423414ea",
+  "versionCounter": 3,
+  "triggerCount": 1,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-28T01:24:45.898Z",
+      "createdAt": "2026-12-28T01:24:45.898Z",
+      "role": "workflow:owner",
+      "workflowId": "Cf18CalcomHooks1",
+      "projectId": "mFLNAAO0EOcpS2J0",
+      "project": {
+        "updatedAt": "2026-12-27T01:17:40.309Z",
+        "createdAt": "2026-12-27T01:11:43.823Z",
+        "id": "mFLNAAO0EOcpS2J0",
+        "name": "Cristian Sathiel Ramirez Reveles <ramirezsath@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "2107e7b5-302a-430b-9d8d-d0f7d7eefb4f"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

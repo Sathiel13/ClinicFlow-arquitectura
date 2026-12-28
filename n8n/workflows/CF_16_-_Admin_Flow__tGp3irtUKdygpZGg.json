@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T01:14:05.000Z",
+  "updatedAt": "2026-12-28T01:04:10.000Z",
   "createdAt": "2026-04-20T15:00:18.242Z",
   "id": "tGp3irtUKdygpZGg",
   "name": "[CF] 16 - Admin Flow",
@@ -420,7 +420,7 @@
             },
             {
               "name": "select",
-              "value": "id,start_at,end_at,status,patients(full_name),services(name)"
+              "value": "id,start_at,end_at,status,patients(full_name,phone),services(name),providers(name)"
             },
             {
               "name": "order",
@@ -469,7 +469,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// Construir agenda del día solicitado (hoy o mañana)\nconst envelope  = $('Switch Comando Admin').item.json;\nconst raw       = $input.first().json;\nconst appts     = Array.isArray(raw) ? raw : (raw?.id ? [raw] : []);\nconst cmd       = envelope._admin_cmd;\nconst tz        = envelope.tenant?.timezone ?? 'America/Mexico_City';\nconst label     = cmd === 'agenda_hoy' ? 'Hoy' : 'Mañana';\n\nif (appts.length === 0) {\n  return [{ json: {\n    ...envelope,\n    _outbound: { type: 'text',\n      body: `📅 *Agenda — ${label}*\\n\\nNo hay citas programadas para ${label.toLowerCase()}.` }\n  }}];\n}\n\nconst lines = appts.map((a, i) => {\n  const dt = new Date(a.start_at);\n  const fmt = dt.toLocaleString('es-MX', {\n    timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: true\n  });\n  const patient = a.patients?.full_name ?? 'Paciente';\n  const service = a.services?.name      ?? 'Cita';\n  return `• ${fmt} — *${patient}* (${service})`;\n}).join('\\n');\n\nreturn [{ json: {\n  ...envelope,\n  _outbound: { type: 'text',\n    body: `📅 *Agenda — ${label}* (${appts.length} cita${appts.length > 1 ? 's' : ''})\\n\\n${lines}\\n\\n_Escribe *ayuda* para ver más opciones._`\n  }\n}}];\n"
+        "jsCode": "// Agenda del día (hoy o mañana) agrupada por médico, con estado de confirmación\nconst envelope  = $('Switch Comando Admin').item.json;\nconst items     = $input.all().map(i => i.json);\nconst appts     = items.flatMap(j => Array.isArray(j) ? j : (j?.id ? [j] : []));\nconst cmd       = envelope._admin_cmd;\nconst tz        = envelope.tenant?.timezone ?? 'America/Mexico_City';\nconst label     = cmd === 'agenda_hoy' ? 'Hoy' : 'Mañana';\n\nif (appts.length === 0) {\n  return [{ json: {\n    ...envelope,\n    _outbound: { type: 'text',\n      body: `📅 *Agenda — ${label}*\\n\\nNo hay citas programadas para ${label.toLowerCase()}.\\n\\n_Escribe *ayuda* para ver más opciones._` }\n  }}];\n}\n\nconst hour = (iso) => new Date(iso).toLocaleString('es-MX', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: true });\nconst byDoc = {};\nfor (const a of appts.sort((x, y) => new Date(x.start_at) - new Date(y.start_at))) {\n  const doc = a.providers?.name ?? 'Sin médico asignado';\n  (byDoc[doc] ??= []).push(a);\n}\nconst pending = appts.filter(a => a.status !== 'confirmed').length;\nconst blocks = Object.entries(byDoc).map(([doc, list]) =>\n  `👨‍⚕️ *${doc}*\\n` + list.map(a => {\n    const state = a.status === 'confirmed' ? '✅' : '⏳ sin confirmar';\n    const phone = a.status !== 'confirmed' && a.patients?.phone ? ` · ${a.patients.phone}` : '';\n    return `• ${hour(a.start_at)} — *${a.patients?.full_name ?? 'Paciente'}* (${a.services?.name ?? 'Cita'}) ${state}${phone}`;\n  }).join('\\n')\n).join('\\n\\n');\n\nconst summary = pending\n  ? `\\n\\n⏳ *${pending} sin confirmar* — conviene llamarles para confirmar.`\n  : '\\n\\n✅ Todas las citas están confirmadas.';\n\nreturn [{ json: {\n  ...envelope,\n  _outbound: { type: 'text',\n    body: `📅 *Agenda — ${label}* (${appts.length} cita${appts.length > 1 ? 's' : ''})\\n\\n${blocks}${summary}\\n\\n_Escribe *ayuda* para ver más opciones._`\n  }\n}}];\n"
       },
       "id": "41856a50-02ea-4e2d-9ae4-33916932d0ef",
       "name": "Build Agenda Hoy",
@@ -529,7 +529,7 @@
             },
             {
               "name": "select",
-              "value": "id,start_at,end_at,status,patients(full_name),services(name)"
+              "value": "id,start_at,end_at,status,patients(full_name,phone),services(name),providers(name)"
             },
             {
               "name": "order",
@@ -578,7 +578,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// Construir agenda del día solicitado (hoy o mañana)\nconst envelope  = $('Switch Comando Admin').item.json;\nconst raw       = $input.first().json;\nconst appts     = Array.isArray(raw) ? raw : (raw?.id ? [raw] : []);\nconst cmd       = envelope._admin_cmd;\nconst tz        = envelope.tenant?.timezone ?? 'America/Mexico_City';\nconst label     = cmd === 'agenda_hoy' ? 'Hoy' : 'Mañana';\n\nif (appts.length === 0) {\n  return [{ json: {\n    ...envelope,\n    _outbound: { type: 'text',\n      body: `📅 *Agenda — ${label}*\\n\\nNo hay citas programadas para ${label.toLowerCase()}.` }\n  }}];\n}\n\nconst lines = appts.map((a, i) => {\n  const dt = new Date(a.start_at);\n  const fmt = dt.toLocaleString('es-MX', {\n    timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: true\n  });\n  const patient = a.patients?.full_name ?? 'Paciente';\n  const service = a.services?.name      ?? 'Cita';\n  return `• ${fmt} — *${patient}* (${service})`;\n}).join('\\n');\n\nreturn [{ json: {\n  ...envelope,\n  _outbound: { type: 'text',\n    body: `📅 *Agenda — ${label}* (${appts.length} cita${appts.length > 1 ? 's' : ''})\\n\\n${lines}\\n\\n_Escribe *ayuda* para ver más opciones._`\n  }\n}}];\n"
+        "jsCode": "// Agenda del día (hoy o mañana) agrupada por médico, con estado de confirmación\nconst envelope  = $('Switch Comando Admin').item.json;\nconst items     = $input.all().map(i => i.json);\nconst appts     = items.flatMap(j => Array.isArray(j) ? j : (j?.id ? [j] : []));\nconst cmd       = envelope._admin_cmd;\nconst tz        = envelope.tenant?.timezone ?? 'America/Mexico_City';\nconst label     = cmd === 'agenda_hoy' ? 'Hoy' : 'Mañana';\n\nif (appts.length === 0) {\n  return [{ json: {\n    ...envelope,\n    _outbound: { type: 'text',\n      body: `📅 *Agenda — ${label}*\\n\\nNo hay citas programadas para ${label.toLowerCase()}.\\n\\n_Escribe *ayuda* para ver más opciones._` }\n  }}];\n}\n\nconst hour = (iso) => new Date(iso).toLocaleString('es-MX', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: true });\nconst byDoc = {};\nfor (const a of appts.sort((x, y) => new Date(x.start_at) - new Date(y.start_at))) {\n  const doc = a.providers?.name ?? 'Sin médico asignado';\n  (byDoc[doc] ??= []).push(a);\n}\nconst pending = appts.filter(a => a.status !== 'confirmed').length;\nconst blocks = Object.entries(byDoc).map(([doc, list]) =>\n  `👨‍⚕️ *${doc}*\\n` + list.map(a => {\n    const state = a.status === 'confirmed' ? '✅' : '⏳ sin confirmar';\n    const phone = a.status !== 'confirmed' && a.patients?.phone ? ` · ${a.patients.phone}` : '';\n    return `• ${hour(a.start_at)} — *${a.patients?.full_name ?? 'Paciente'}* (${a.services?.name ?? 'Cita'}) ${state}${phone}`;\n  }).join('\\n')\n).join('\\n\\n');\n\nconst summary = pending\n  ? `\\n\\n⏳ *${pending} sin confirmar* — conviene llamarles para confirmar.`\n  : '\\n\\n✅ Todas las citas están confirmadas.';\n\nreturn [{ json: {\n  ...envelope,\n  _outbound: { type: 'text',\n    body: `📅 *Agenda — ${label}* (${appts.length} cita${appts.length > 1 ? 's' : ''})\\n\\n${blocks}${summary}\\n\\n_Escribe *ayuda* para ver más opciones._`\n  }\n}}];\n"
       },
       "id": "79fd03e2-3b2c-4bf8-a584-f0349cfd8cc0",
       "name": "Build Agenda Mañana",
@@ -1397,9 +1397,9 @@
   },
   "staticData": null,
   "meta": null,
-  "versionId": "031092c8-81f3-4e03-ba62-06f154839c4b",
-  "activeVersionId": "031092c8-81f3-4e03-ba62-06f154839c4b",
-  "versionCounter": 80,
+  "versionId": "463afbfd-8419-46e7-b76d-6829d59ef85d",
+  "activeVersionId": "463afbfd-8419-46e7-b76d-6829d59ef85d",
+  "versionCounter": 84,
   "triggerCount": 0,
   "tags": [
     {
