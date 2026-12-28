@@ -118,6 +118,16 @@ for (const p of pairs) {
   p.eventTypeId = String(et.id);
 }
 
+// Aviso de Cal.com → CF-18: si la clínica cancela o reprograma desde Cal.com, el paciente se entera por WhatsApp
+if (env.CF_CALCOM_WEBHOOK_TOKEN) {
+  const hookUrl = `${process.env.CF_N8N_PUBLIC_URL || 'https://n8n.62-83-235-70.sslip.io'}/webhook/calcom/${env.CF_CALCOM_WEBHOOK_TOKEN}`;
+  const hooks = (await http('GET', 'https://api.cal.com/v2/webhooks', { Authorization: `Bearer ${CAL}` })).data ?? [];
+  const triggers = ['BOOKING_CANCELLED', 'BOOKING_RESCHEDULED'];
+  const ex = hooks.find(h => h.subscriberUrl === hookUrl);
+  if (!ex) { await http('POST', 'https://api.cal.com/v2/webhooks', { Authorization: `Bearer ${CAL}` }, { subscriberUrl: hookUrl, triggers, active: true }); console.log('   + aviso de cancelaciones y reprogramaciones (CF-18)'); }
+  else console.log('   = aviso de cancelaciones y reprogramaciones (CF-18) ya existe');
+} else console.log('   ! Falta CF_CALCOM_WEBHOOK_TOKEN en .env: no se configuró el aviso de Cal.com (CF-18)');
+
 // ── 2. Supabase ──────────────────────────────────────────────────────
 console.log('\n2) Supabase');
 const inst = encodeURIComponent(c.instancia_whatsapp);

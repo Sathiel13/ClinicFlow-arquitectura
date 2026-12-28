@@ -15,6 +15,14 @@ import json, os, re, sys
 
 SRC, DST = sys.argv[1], sys.argv[2]
 os.makedirs(DST, exist_ok=True)
+# Opcional: un .env para rellenar valores que no pueden ser $env, como la ruta secreta del webhook de CF-18
+ENV_FILE = {}
+if len(sys.argv) > 3:
+    for line in open(sys.argv[3], encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            ENV_FILE[k.strip()] = v.strip().strip('"').strip("'")
 
 ENV_NAME = {
     "CF_SUPABASE_SERVICE_KEY": "CF_SUPABASE_SERVICE_KEY",
@@ -44,7 +52,15 @@ def fix(value, where):
 def walk(o, where):
     if isinstance(o, dict):
         for k, v in o.items():
-            if isinstance(v, str) and "REDACTED:" in v:
+            if k == "path" and isinstance(v, str) and "REDACTED:" in v:
+                # La ruta de un webhook no admite expresiones: se rellena con el valor real del .env
+                def fill(m):
+                    if m.group(1) not in ENV_FILE:
+                        left.append(f"{where}: {m.group(1)} (pasa el .env como tercer argumento)")
+                        return m.group(0)
+                    return ENV_FILE[m.group(1)]
+                o[k] = RX.sub(fill, v)
+            elif isinstance(v, str) and "REDACTED:" in v:
                 if k == "jsCode" and "REDACTED:PHONE" in v and not RX.sub("", v.replace("{{REDACTED:PHONE}}", "")).count("REDACTED:"):
                     continue     # teléfonos de ejemplo en comentarios: se quedan así
                 o[k] = fix(v, where)

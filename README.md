@@ -13,9 +13,9 @@ Plataforma multi-tenant de agendamiento de citas por WhatsApp: **n8n** (orquesta
 | `supabase/seeds/` | `clinica_pruebas.sql`: clínica de pruebas con dos médicos (sin datos reales) |
 | `supabase/*.sql` | Consultas de inspección del esquema |
 | `scripts/calcom/` | Utilidades de Cal.com (leen `CF_CALCOM_API_KEY` del entorno); `setup_clinica_pruebas.js` crea la clínica de pruebas |
-| `scripts/n8n/` | Parches de workflows (`fix_week10.py`, `fix_groq_models.py`, `fix_lid_routing.py`, `fix_cf15_loop.py`, `fix_week11.py`, `fix_preferencias_horario.py`, `fix_correo_gracias.py`, `fix_confirmaciones.py`, `fix_reagendar_medico.py`, `fix_dia_semana_siguiente.py`, `fix_calcom_por_clinica.py`, `fix_farmacia.py`, `fix_pausa_saludos.py`, `fix_admin_agenda.py`), `restore_workflows.py` (prepara los workflows del repo para un n8n nuevo: las llaves se leen del `.env` con `$env`), `deploy_patch.sh` (aplica un parche en el servidor) y `sanitize_workflows.py` (limpia secretos antes de subir a git) |
+| `scripts/n8n/` | Parches de workflows (`fix_week10.py`, `fix_groq_models.py`, `fix_lid_routing.py`, `fix_cf15_loop.py`, `fix_week11.py`, `fix_preferencias_horario.py`, `fix_correo_gracias.py`, `fix_confirmaciones.py`, `fix_reagendar_medico.py`, `fix_dia_semana_siguiente.py`, `fix_calcom_por_clinica.py`, `fix_farmacia.py`, `fix_pausa_saludos.py`, `fix_admin_agenda.py`), `build_cf18_calcom_webhooks.py` (genera CF-18), `restore_workflows.py` (prepara los workflows del repo para un n8n nuevo: las llaves se leen del `.env` con `$env`), `deploy_patch.sh` (aplica un parche en el servidor) y `sanitize_workflows.py` (limpia secretos antes de subir a git) |
 | `scripts/onboarding/` | `alta_clinica.mjs`: da de alta un consultorio (su Cal.com, Supabase y WhatsApp) desde un JSON; guía en `docs/alta-clinica/` |
-| `tests/n8n/` | 108 pruebas offline del código de los nodos (80 del router, 28 de los demás) |
+| `tests/n8n/` | 117 pruebas offline del código de los nodos (80 del router, 28 de los demás, 9 de CF-18) |
 | `landing/` | Landing pública de métricas en vivo (solo agregados). Lee `public_metrics()` de Supabase con la anon key (`landing/config.js`); se publica en GitHub Pages con `.github/workflows/landing-pages.yml` |
 | `docs/` | Revisión funcional de noviembre y planes de prueba con WhatsApp real (semanas 10 y 11) |
 | `contexto_workflows_n8n.md` | Descripción de cada workflow activo |
@@ -29,7 +29,7 @@ WhatsApp → Evolution → CF-01E (filtro + dedup) → CF-01EA (audio→texto) �
   → CF-07 paciente · CF-08 catálogo · CF-09 intención · CF-10 FAQ · CF-11 disponibilidad
   → CF-12 reserva · CF-13 cancelar/reagendar/mis citas · CF-16 admin
   → CF-14E (respuesta por Evolution)
-CF-15 recordatorios (cada 15 min) · CF-17 onboarding desde Tally
+CF-15 recordatorios (cada 15 min) · CF-17 onboarding desde Tally · CF-18 cambios hechos en Cal.com (cancelar/reprogramar → avisa al paciente)
 ```
 
 Antes de pasar a los módulos, el router (CF-06) atiende sin IA las emergencias (respuesta fija con 911), "hablar con una persona" (pausa el bot 4 h en ese chat), "privacidad" y las confirmaciones pendientes (horario elegido con texto libre, cancelación y respuesta al recordatorio de 24 h).
