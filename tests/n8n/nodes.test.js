@@ -35,6 +35,21 @@ const env = { tenant: { tenant_id: 't', name: 'Clínica Pruebas', timezone: 'Ame
   const r2 = new Function('$', '$input', c)(mk$({ 'Recover appointment': { ...env, session: {}, _cr_booking_uid: 'u', _cr_appt: { ...appt, provider_id: null, services: { name: 'X', provider_services: [{ provider_id: 'solo', calcom_event_type_id: '999' }] } } } }), {})[0].json;
   check('Reagendar: cita vieja sin médico → único médico del servicio', r2._session_update.pending_context.calcom_event_type_id === '999');
 }
+// CF-16 agenda del administrador por médico y con confirmación
+{
+  const c = code(wf('tGp3irtUKdygpZGg'), 'Build Agenda Mañana');
+  const appts = [
+    { id: '1', start_at: '2026-12-29T15:00:00Z', status: 'confirmed', patients: { full_name: 'Juan Pérez', phone: '5214920000001' }, services: { name: 'Consulta pediátrica' }, providers: { name: 'Dr. Cristian Ortega' } },
+    { id: '2', start_at: '2026-12-29T16:30:00Z', status: 'reserved', patients: { full_name: 'Ana López', phone: '5214920000002' }, services: { name: 'Consulta pediátrica' }, providers: { name: 'Dr. Cristian Ortega' } },
+    { id: '3', start_at: '2026-12-29T15:30:00Z', status: 'confirmed', patients: { full_name: 'Luis Ruiz' }, services: { name: 'Consulta de neumología' }, providers: { name: 'Dr. Hugo De Ávila' } },
+  ];
+  const run = (list) => new Function('$', '$input', c)(mk$({ 'Switch Comando Admin': { ...env, _admin_cmd: 'agenda_manana' } }), { all: () => [{ json: list }] })[0].json._outbound.body;
+  const b = run(appts);
+  check('Admin: agenda agrupada por médico', /👨‍⚕️ \*Dr\. Cristian Ortega\*[\s\S]*Juan Pérez[\s\S]*Ana López[\s\S]*👨‍⚕️ \*Dr\. Hugo De Ávila\*[\s\S]*Luis Ruiz/.test(b), b);
+  check('Admin: marca confirmadas y sin confirmar (con teléfono)', /Juan Pérez\* \(Consulta pediátrica\) ✅/.test(b) && /Ana López\* \(Consulta pediátrica\) ⏳ sin confirmar · 5214920000002/.test(b));
+  check('Admin: resumen de pendientes', /1 sin confirmar/.test(b) && /\(3 citas\)/.test(b));
+  check('Admin: sin citas', /No hay citas programadas para mañana/.test(run([])));
+}
 // CF-10 FAQ context
 {
   const w = wf('M5CToAdeEBxfYnvz');
