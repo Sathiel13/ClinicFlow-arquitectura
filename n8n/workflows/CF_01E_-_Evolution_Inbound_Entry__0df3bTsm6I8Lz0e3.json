@@ -541,31 +541,25 @@
       "rl": {
         "{{REDACTED:CF_EVO_INSTANCE}}|{{REDACTED:PHONE}}@s.whatsapp.net": {
           "ts": [
-            1798337067564,
-            1798337079285,
-            1798337090589,
-            1798337102789
+            1798511472375,
+            1798511498500
           ],
           "texts": [
             {
-              "t": 1798337067564,
-              "v": "menu"
+              "t": 1798511416647,
+              "v": "martes 5 enero 10:20"
             },
             {
-              "t": 1798337079285,
-              "v": "quiero hablar con una persona"
+              "t": 1798511472375,
+              "v": "gracias"
             },
             {
-              "t": 1798337090589,
-              "v": "buenas noches"
-            },
-            {
-              "t": 1798337102789,
-              "v": "pudiera decirme algo que necesito"
+              "t": 1798511498500,
+              "v": "puedo ver mis citas?"
             }
           ],
           "mutedUntil": 0,
-          "last": 1798337102789
+          "last": 1798511498500
         }
       }
     }
@@ -573,7 +567,7 @@
   "meta": null,
   "versionId": "57f338f4-7ad3-42c2-811f-3b393a225d07",
   "activeVersionId": "57f338f4-7ad3-42c2-811f-3b393a225d07",
-  "versionCounter": 221,
+  "versionCounter": 233,
   "triggerCount": 1,
   "tags": [
     {
